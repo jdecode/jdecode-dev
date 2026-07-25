@@ -8,22 +8,88 @@
         content="Jagdeep Singh Kalsi — Solution Architect and PHP/Laravel platform engineer."
     >
     <title>Jagdeep Singh Kalsi — Engineering Atlas</title>
+    <meta name="color-scheme" content="light dark">
+<script>
+/* jd-theme v1 — shared contract across jdecode.dev + every résumé page.
+   No stored preference means follow the device; a toggle persists the choice
+   and syncs it live to any other tab open on this origin. */
+(function () {
+  var KEY = 'jd-theme',
+      root = document.documentElement,
+      mq = window.matchMedia('(prefers-color-scheme: dark)'),
+      subs = [];
+  function stored() {
+    try {
+      var v = localStorage.getItem(KEY);
+      return v === 'light' || v === 'dark' ? v : null;
+    } catch (e) { return null; }
+  }
+  function resolve() { return stored() || (mq.matches ? 'dark' : 'light'); }
+  function paint(t) {
+    root.setAttribute('data-theme', t);
+    root.classList.toggle('dark', t === 'dark');
+    root.style.colorScheme = t;
+  }
+  function apply() {
+    var t = resolve();
+    paint(t);
+    for (var i = 0; i < subs.length; i++) subs[i](t);
+  }
+  window.jdTheme = {
+    get: resolve,
+    set: function (t) { try { localStorage.setItem(KEY, t); } catch (e) {} apply(); },
+    toggle: function () { this.set(resolve() === 'dark' ? 'light' : 'dark'); },
+    subscribe: function (fn) { subs.push(fn); fn(resolve()); }
+  };
+  mq.addEventListener('change', function () { if (!stored()) apply(); });
+  window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) apply(); });
+  paint(resolve());
+})();
+</script>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
+        /*
+         * Every colour resolves through a CSS variable holding space-separated RGB
+         * channels, so the whole palette re-themes from :root and the /<alpha-value>
+         * opacity modifiers (e.g. decoration-teal/40) keep working.
+         *
+         * `ink` used to serve three jobs at once — body text, the heavy editorial
+         * border, and the background of the deliberately inverted bands. Those pull
+         * in opposite directions once the page can go dark, so they are now three
+         * separate roles: `ink` (text), `rule` (structural border), `invert` (band).
+         */
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        paper: "#f6f1e8",
-                        ink: "#172033",
-                        muted: "#5e6979",
-                        line: "#d9d1c3",
-                        teal: "#0f766e",
-                        amber: "#c65a12",
-                        blue: "#1d4ed8",
-                        mist: "#e8f0ef",
-                        sand: "#f8e7d2",
+                        /* page surfaces */
+                        paper: "rgb(var(--c-paper) / <alpha-value>)",
+                        raise: "rgb(var(--c-raise) / <alpha-value>)",
+                        /* text */
+                        ink: "rgb(var(--c-ink) / <alpha-value>)",
+                        muted: "rgb(var(--c-muted) / <alpha-value>)",
+                        /* strokes */
+                        line: "rgb(var(--c-line) / <alpha-value>)",
+                        rule: "rgb(var(--c-rule) / <alpha-value>)",
+                        /* accents */
+                        teal: "rgb(var(--c-teal) / <alpha-value>)",
+                        amber: "rgb(var(--c-amber) / <alpha-value>)",
+                        blue: "rgb(var(--c-blue) / <alpha-value>)",
+                        /* tinted panels + meter track */
+                        mist: "rgb(var(--c-mist) / <alpha-value>)",
+                        sand: "rgb(var(--c-sand) / <alpha-value>)",
+                        frost: "rgb(var(--c-frost) / <alpha-value>)",
+                        track: "rgb(var(--c-track) / <alpha-value>)",
+                        /* the inverted band: always the opposite of the page */
+                        invert: "rgb(var(--c-invert) / <alpha-value>)",
+                        oninvert: "rgb(var(--c-oninvert) / <alpha-value>)",
+                        oninvertsoft: "rgb(var(--c-oninvertsoft) / <alpha-value>)",
+                        oninvertfaint: "rgb(var(--c-oninvertfaint) / <alpha-value>)",
+                        oninvertstrong: "rgb(var(--c-oninvertstrong) / <alpha-value>)",
+                        invertrule: "rgb(var(--c-invertrule) / <alpha-value>)",
+                        apricot: "rgb(var(--c-apricot) / <alpha-value>)",
+                        tealinvert: "rgb(var(--c-tealinvert) / <alpha-value>)",
                     },
                     fontFamily: {
                         display: ["DM Sans", "sans-serif"],
@@ -42,13 +108,159 @@
     >
 
     <style>
+        /* ============================================================
+           PALETTE — four blocks, in this order:
+             1. :root                              light, the default
+             2. @media (prefers-color-scheme:dark) device dark; the
+                                                   no-JS fallback
+             3. :root[data-theme="light"]          explicit override
+             4. :root[data-theme="dark"]           explicit override
+           Channels are space-separated RGB so Tailwind's
+           rgb(var(--x) / <alpha-value>) opacity modifiers work.
+
+           The dark palette is warmed rather than slate — this is meant to
+           read as a well-made dark reference book, so the surfaces keep a
+           paper-stock tint and the accents are re-picked (not merely
+           lightened) to stay legible without turning neon.
+           ============================================================ */
+        :root {
+            /* page surfaces */
+            --c-paper: 246 241 232;
+            --c-raise: 255 255 255;
+            /* text */
+            --c-ink: 23 32 51;
+            --c-muted: 94 105 121;
+            /* strokes */
+            --c-line: 217 209 195;
+            --c-rule: 23 32 51;
+            /* accents */
+            --c-teal: 15 118 110;
+            --c-amber: 198 90 18;
+            --c-blue: 29 78 216;
+            /* tinted panels + meter track */
+            --c-mist: 232 240 239;
+            --c-sand: 248 231 210;
+            --c-frost: 234 240 255;
+            --c-track: 238 231 221;
+            /* inverted band — dark navy on a cream page */
+            --c-invert: 23 32 51;
+            --c-oninvert: 246 241 232;
+            --c-oninvertsoft: 203 213 225;
+            --c-oninvertfaint: 148 163 184;
+            --c-oninvertstrong: 255 255 255;
+            --c-invertrule: 51 65 85;
+            --c-apricot: 240 189 129;   /* #f0bd81 as shipped */
+            --c-tealinvert: 15 118 110;   /* #0f766e as shipped */
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --c-paper: 27 23 20;
+                /*
+                 * `raise` is the plate the case-file cards and skill rows sit on.
+                 * It must clear the page by roughly the same step white clears
+                 * cream by in light (1.13:1) — allowing for dark mode needing a
+                 * slightly wider step to read at all. At 1.28:1 the tinted
+                 * mist/sand/frost panels also land back where they sit in light:
+                 * very slightly recessed against the plate, hue-distinct.
+                 */
+                --c-raise: 50 43 36;
+                --c-ink: 242 236 225;
+                --c-muted: 168 158 144;
+                --c-line: 84 74 63;
+                /*
+                 * `rule` is the atlas's signature: the 4px header/CTA rules, the
+                 * 2px case-file card frames, the tool-grid hairlines and every
+                 * chip outline. In light it is the ink itself (14.5:1) — a
+                 * printed-plate stroke. It has to stay emphatic here, so it is a
+                 * bone/parchment at 10:1, kept just below the body ink so the
+                 * structure reads as structure rather than out-shouting the type.
+                 */
+                --c-rule: 205 193 176;
+                --c-teal: 95 192 174;
+                --c-amber: 232 147 79;
+                --c-blue: 134 170 247;
+                --c-mist: 22 33 31;
+                --c-sand: 42 32 24;
+                --c-frost: 23 32 48;
+                /* Must stay clear of `raise`, which the meters sit inside. */
+                --c-track: 66 57 47;
+                /* still inverted, now the other way: parchment on a dark page */
+                --c-invert: 236 227 212;
+                --c-oninvert: 30 26 21;
+                --c-oninvertsoft: 74 66 54;
+                --c-oninvertfaint: 95 86 71;
+                --c-oninvertstrong: 15 13 10;
+                --c-invertrule: 194 181 156;
+                --c-apricot: 138 74 13;
+                --c-tealinvert: 13 107 96;
+            }
+        }
+
+        :root[data-theme="light"] {
+            --c-paper: 246 241 232;
+            --c-raise: 255 255 255;
+            --c-ink: 23 32 51;
+            --c-muted: 94 105 121;
+            --c-line: 217 209 195;
+            --c-rule: 23 32 51;
+            --c-teal: 15 118 110;
+            --c-amber: 198 90 18;
+            --c-blue: 29 78 216;
+            --c-mist: 232 240 239;
+            --c-sand: 248 231 210;
+            --c-frost: 234 240 255;
+            --c-track: 238 231 221;
+            --c-invert: 23 32 51;
+            --c-oninvert: 246 241 232;
+            --c-oninvertsoft: 203 213 225;
+            --c-oninvertfaint: 148 163 184;
+            --c-oninvertstrong: 255 255 255;
+            --c-invertrule: 51 65 85;
+            --c-apricot: 240 189 129;   /* #f0bd81 as shipped */
+            --c-tealinvert: 15 118 110;
+        }
+
+        :root[data-theme="dark"] {
+            --c-paper: 27 23 20;
+            --c-raise: 50 43 36;
+            --c-ink: 242 236 225;
+            --c-muted: 168 158 144;
+            --c-line: 84 74 63;
+            --c-rule: 205 193 176;
+            --c-teal: 95 192 174;
+            --c-amber: 232 147 79;
+            --c-blue: 134 170 247;
+            --c-mist: 22 33 31;
+            --c-sand: 42 32 24;
+            --c-frost: 23 32 48;
+            --c-track: 66 57 47;
+            --c-invert: 236 227 212;
+            --c-oninvert: 30 26 21;
+            --c-oninvertsoft: 74 66 54;
+            --c-oninvertfaint: 95 86 71;
+            --c-oninvertstrong: 15 13 10;
+            --c-invertrule: 194 181 156;
+            --c-apricot: 138 74 13;
+            --c-tealinvert: 13 107 96;
+        }
+
         html {
             scroll-behavior: smooth;
+            background: rgb(var(--c-paper));
         }
 
         body {
             font-family: "DM Sans", sans-serif;
             overflow-x: hidden;
+            /*
+             * Duplicated from the bg-paper/text-ink utilities on <body> so the
+             * page still resolves its palette when the Tailwind CDN hasn't run
+             * (JS disabled). Tailwind's class selectors outrank this type
+             * selector, so it is inert whenever the utilities are present.
+             */
+            background: rgb(var(--c-paper));
+            color: rgb(var(--c-ink));
         }
 
         .mono {
@@ -84,6 +296,43 @@
                 margin: 12mm;
             }
 
+            /*
+             * PDF export is always the light palette. These selectors repeat the
+             * data-theme attribute so they match the specificity of the overrides
+             * above and win on source order — otherwise exporting while in dark
+             * mode would print light text onto white paper.
+             */
+            :root,
+            :root[data-theme="light"],
+            :root[data-theme="dark"] {
+                --c-paper: 246 241 232;
+                --c-raise: 255 255 255;
+                --c-ink: 23 32 51;
+                --c-muted: 94 105 121;
+                --c-line: 217 209 195;
+                --c-rule: 23 32 51;
+                --c-teal: 15 118 110;
+                --c-amber: 198 90 18;
+                --c-blue: 29 78 216;
+                --c-mist: 232 240 239;
+                --c-sand: 248 231 210;
+                --c-frost: 234 240 255;
+                --c-track: 238 231 221;
+                --c-invert: 23 32 51;
+                --c-oninvert: 246 241 232;
+                --c-oninvertsoft: 203 213 225;
+                --c-oninvertfaint: 148 163 184;
+                --c-oninvertstrong: 255 255 255;
+                --c-invertrule: 51 65 85;
+                --c-apricot: 240 189 129;
+                --c-tealinvert: 111 211 192;
+                color-scheme: light !important;
+            }
+
+            html {
+                background: white !important;
+            }
+
             body {
                 background: white !important;
                 print-color-adjust: exact;
@@ -111,15 +360,15 @@
 <body class="bg-paper text-ink antialiased">
     <a
         href="#main-content"
-        class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
+        class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-invert focus:px-4 focus:py-2 focus:text-oninvert"
     >
         Skip to content
     </a>
 
-    <header class="border-b-4 border-ink">
+    <header class="border-b-4 border-rule">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8 lg:px-10">
             <a href="#" class="flex min-w-0 items-center gap-3" aria-label="Jagdeep Singh Kalsi home">
-                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-sm font-bold text-paper">
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-invert text-sm font-bold text-oninvert">
                     JK
                 </span>
                 <span class="mono truncate text-xs font-medium uppercase tracking-[0.16em] text-muted">
@@ -127,17 +376,31 @@
                 </span>
             </a>
 
-            <nav class="no-print hidden items-center gap-5 text-sm font-semibold sm:flex" aria-label="Page sections">
-                <a href="#evidence" class="transition hover:text-amber">Evidence</a>
-                <a href="#case-files" class="transition hover:text-amber">Case files</a>
-                <a href="#career" class="transition hover:text-amber">Career context</a>
-                <a
-                    href="#contact"
-                    class="rounded-full bg-ink px-4 py-2 text-paper transition hover:bg-amber"
+            <div class="flex shrink-0 items-center gap-4">
+                <nav class="no-print hidden items-center gap-5 text-sm font-semibold sm:flex" aria-label="Page sections">
+                    <a href="#evidence" class="transition hover:text-amber">Evidence</a>
+                    <a href="#case-files" class="transition hover:text-amber">Case files</a>
+                    <a href="#career" class="transition hover:text-amber">Career context</a>
+                    <a
+                        href="#contact"
+                        class="rounded-full bg-invert px-4 py-2 text-oninvert transition hover:bg-amber"
+                    >
+                        Contact
+                    </a>
+                </nav>
+
+                <button
+                    type="button"
+                    data-theme-toggle
+                    id="themeToggle"
+                    class="no-print mono flex shrink-0 items-center gap-1.5 rounded-full border border-rule px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted transition hover:border-amber hover:text-amber"
+                    aria-pressed="false"
+                    aria-label="Switch to dark theme"
                 >
-                    Contact
-                </a>
-            </nav>
+                    <span aria-hidden="true" id="themeToggleGlyph">◐</span>
+                    <span id="themeToggleLabel">Dusk</span>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -164,19 +427,19 @@
                     </p>
 
                     <div class="mt-8 flex flex-wrap gap-2">
-                        <span class="rounded-full border border-ink bg-ink px-3 py-1.5 text-sm font-medium text-paper">
+                        <span class="rounded-full border border-rule bg-invert px-3 py-1.5 text-sm font-medium text-oninvert">
                             PHP / Laravel
                         </span>
-                        <span class="rounded-full border border-ink px-3 py-1.5 text-sm font-medium">
+                        <span class="rounded-full border border-rule px-3 py-1.5 text-sm font-medium">
                             Full-stack delivery
                         </span>
-                        <span class="rounded-full border border-ink px-3 py-1.5 text-sm font-medium">
+                        <span class="rounded-full border border-rule px-3 py-1.5 text-sm font-medium">
                             Platform stewardship
                         </span>
-                        <span class="rounded-full border border-ink px-3 py-1.5 text-sm font-medium">
+                        <span class="rounded-full border border-rule px-3 py-1.5 text-sm font-medium">
                             Quality & delivery systems
                         </span>
-                        <span class="rounded-full border border-ink px-3 py-1.5 text-sm font-medium">
+                        <span class="rounded-full border border-rule px-3 py-1.5 text-sm font-medium">
                             AI-assisted engineering
                         </span>
                     </div>
@@ -234,11 +497,11 @@
             </div>
         </section>
 
-        <section class="border-b-4 border-ink bg-ink text-paper" aria-labelledby="proof-title">
+        <section class="border-b-4 border-rule bg-invert text-oninvert" aria-labelledby="proof-title">
             <div class="mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:px-10">
                 <div class="flex flex-col justify-between gap-5 md:flex-row md:items-end">
                     <div>
-                        <p class="mono text-xs font-semibold uppercase tracking-[0.18em] text-[#f0bd81]">
+                        <p class="mono text-xs font-semibold uppercase tracking-[0.18em] text-apricot">
                             Evidence ledger
                         </p>
                         <h2 id="proof-title" class="mt-2 text-2xl font-semibold tracking-tight">
@@ -246,38 +509,38 @@
                         </h2>
                     </div>
 
-                    <p class="max-w-xl text-sm leading-relaxed text-slate-300">
+                    <p class="max-w-xl text-sm leading-relaxed text-oninvertsoft">
                         Author-attributed default-branch activity across
-                        <span class="font-semibold text-white">The Lightning Group</span>,
-                        <span class="font-semibold text-white">konnector-dev</span>,
-                        and <span class="font-semibold text-white">jdecode</span>,
+                        <span class="font-semibold text-oninvertstrong">The Lightning Group</span>,
+                        <span class="font-semibold text-oninvertstrong">konnector-dev</span>,
+                        and <span class="font-semibold text-oninvertstrong">jdecode</span>,
                         plus a client-org engagement reconstructed from local git history — July 2021 through July 2026.
                     </p>
                 </div>
 
-                <div class="mt-8 grid border border-slate-700 sm:grid-cols-2 lg:grid-cols-4">
-                    <div class="border-b border-slate-700 p-5 sm:border-r lg:border-b-0">
-                        <p class="mono text-xs uppercase tracking-[0.15em] text-slate-400">Authored commits</p>
+                <div class="mt-8 grid border border-invertrule sm:grid-cols-2 lg:grid-cols-4">
+                    <div class="border-b border-invertrule p-5 sm:border-r lg:border-b-0">
+                        <p class="mono text-xs uppercase tracking-[0.15em] text-oninvertfaint">Authored commits</p>
                         <p class="mt-3 text-4xl font-semibold tracking-tight">7,326</p>
-                        <p class="mt-2 text-sm text-slate-400">Across the reviewed period</p>
+                        <p class="mt-2 text-sm text-oninvertfaint">Across the reviewed period</p>
                     </div>
 
-                    <div class="border-b border-slate-700 p-5 lg:border-b-0 lg:border-r">
-                        <p class="mono text-xs uppercase tracking-[0.15em] text-slate-400">Repositories</p>
+                    <div class="border-b border-invertrule p-5 lg:border-b-0 lg:border-r">
+                        <p class="mono text-xs uppercase tracking-[0.15em] text-oninvertfaint">Repositories</p>
                         <p class="mt-3 text-4xl font-semibold tracking-tight">74</p>
-                        <p class="mt-2 text-sm text-slate-400">Product, client, platform & personal work</p>
+                        <p class="mt-2 text-sm text-oninvertfaint">Product, client, platform & personal work</p>
                     </div>
 
-                    <div class="border-b border-slate-700 p-5 sm:border-r lg:border-b-0">
-                        <p class="mono text-xs uppercase tracking-[0.15em] text-slate-400">Ownership signals</p>
+                    <div class="border-b border-invertrule p-5 sm:border-r lg:border-b-0">
+                        <p class="mono text-xs uppercase tracking-[0.15em] text-oninvertfaint">Ownership signals</p>
                         <p class="mt-3 text-4xl font-semibold tracking-tight">828</p>
-                        <p class="mt-2 text-sm text-slate-400">Refactor, release, upgrade & high-impact work</p>
+                        <p class="mt-2 text-sm text-oninvertfaint">Refactor, release, upgrade & high-impact work</p>
                     </div>
 
                     <div class="p-5">
-                        <p class="mono text-xs uppercase tracking-[0.15em] text-slate-400">Longest evidence trail</p>
+                        <p class="mono text-xs uppercase tracking-[0.15em] text-oninvertfaint">Longest evidence trail</p>
                         <p class="mt-3 text-4xl font-semibold tracking-tight">4.5 yrs</p>
-                        <p class="mt-2 text-sm text-slate-400">
+                        <p class="mt-2 text-sm text-oninvertfaint">
                             Sustained work on <span class="mono">Org Dashboard</span>
                         </p>
                     </div>
@@ -312,15 +575,15 @@
                     </div>
 
                     <div class="min-w-0 lg:col-span-8">
-                        <div class="overflow-hidden border border-ink">
-                            <div class="skill-row border-b border-line bg-white px-3 py-4 sm:px-6">
+                        <div class="overflow-hidden border border-rule">
+                            <div class="skill-row border-b border-line bg-raise px-3 py-4 sm:px-6">
                                 <div>
                                     <p class="font-semibold">Reliability & bug fixing</p>
                                     <p class="mono mt-1 break-words text-[11px] text-muted">
                                         tests · hardening · regressions
                                     </p>
                                 </div>
-                                <div class="h-3 bg-[#eee7dd]">
+                                <div class="h-3 bg-track">
                                     <div class="h-full bg-teal" style="width: 100%"></div>
                                 </div>
                                 <p class="mono text-right text-sm font-semibold">1,382</p>
@@ -333,20 +596,20 @@
                                         Docker · CI/CD · upgrades
                                     </p>
                                 </div>
-                                <div class="h-3 bg-[#eee7dd]">
+                                <div class="h-3 bg-track">
                                     <div class="h-full bg-blue" style="width: 91.5%"></div>
                                 </div>
                                 <p class="mono text-right text-sm font-semibold">1,264</p>
                             </div>
 
-                            <div class="skill-row border-b border-line bg-white px-3 py-4 sm:px-6">
+                            <div class="skill-row border-b border-line bg-raise px-3 py-4 sm:px-6">
                                 <div>
                                     <p class="font-semibold">Backend</p>
                                     <p class="mono mt-1 break-words text-[11px] text-muted">
                                         Laravel · APIs · workflows
                                     </p>
                                 </div>
-                                <div class="h-3 bg-[#eee7dd]">
+                                <div class="h-3 bg-track">
                                     <div class="h-full bg-amber" style="width: 72%"></div>
                                 </div>
                                 <p class="mono text-right text-sm font-semibold">995</p>
@@ -359,20 +622,20 @@
                                         Blade · Livewire · Vue
                                     </p>
                                 </div>
-                                <div class="h-3 bg-[#eee7dd]">
+                                <div class="h-3 bg-track">
                                     <div class="h-full bg-amber" style="width: 71.1%"></div>
                                 </div>
                                 <p class="mono text-right text-sm font-semibold">983</p>
                             </div>
 
-                            <div class="skill-row bg-white px-3 py-4 sm:px-6">
+                            <div class="skill-row bg-raise px-3 py-4 sm:px-6">
                                 <div>
                                     <p class="font-semibold">Architecture & refactor</p>
                                     <p class="mono mt-1 break-words text-[11px] text-muted">
                                         modernization · structure
                                     </p>
                                 </div>
-                                <div class="h-3 bg-[#eee7dd]">
+                                <div class="h-3 bg-track">
                                     <div class="h-full bg-ink" style="width: 18.1%"></div>
                                 </div>
                                 <p class="mono text-right text-sm font-semibold">250</p>
@@ -398,7 +661,7 @@
                                 </p>
                             </div>
 
-                            <div class="border-t-4 border-blue bg-[#eaf0ff] p-4">
+                            <div class="border-t-4 border-blue bg-frost p-4">
                                 <p class="mono text-[11px] font-semibold uppercase tracking-[0.15em] text-blue">
                                     Scale
                                 </p>
@@ -412,7 +675,7 @@
             </div>
         </section>
 
-        <section id="case-files" class="border-b border-line bg-white">
+        <section id="case-files" class="border-b border-line bg-raise">
             <div class="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-10">
                 <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
                     <div>
@@ -430,7 +693,7 @@
                 </div>
 
                 <div class="mt-9 grid gap-5 lg:grid-cols-12">
-                    <article class="avoid-break min-w-0 border-2 border-ink p-6 lg:col-span-12">
+                    <article class="avoid-break min-w-0 border-2 border-rule p-6 lg:col-span-12">
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div class="min-w-0">
                                 <p class="mono text-xs font-semibold uppercase tracking-[0.16em] text-amber">
@@ -440,7 +703,7 @@
                                     UK multi-brand e-commerce / marketplace platform
                                 </h3>
                             </div>
-                            <span class="mono rounded-full bg-ink px-3 py-1 text-xs text-paper">
+                            <span class="mono rounded-full bg-invert px-3 py-1 text-xs text-oninvert">
                                 The Lightning Group
                             </span>
                         </div>
@@ -489,7 +752,7 @@
                         </div>
                     </article>
 
-                    <article class="avoid-break min-w-0 border-2 border-ink p-6 lg:col-span-7">
+                    <article class="avoid-break min-w-0 border-2 border-rule p-6 lg:col-span-7">
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div class="min-w-0">
                                 <p class="mono text-xs font-semibold uppercase tracking-[0.16em] text-amber">
@@ -499,7 +762,7 @@
                                     Organisation dashboard platform
                                 </h3>
                             </div>
-                            <span class="mono rounded-full bg-ink px-3 py-1 text-xs text-paper">
+                            <span class="mono rounded-full bg-invert px-3 py-1 text-xs text-oninvert">
                                 Org Dashboard
                             </span>
                         </div>
@@ -543,35 +806,35 @@
                         </ul>
                     </article>
 
-                    <article class="avoid-break min-w-0 border border-ink bg-ink p-6 text-paper lg:col-span-5">
-                        <p class="mono text-xs font-semibold uppercase tracking-[0.16em] text-[#f0bd81]">
+                    <article class="avoid-break min-w-0 border border-rule bg-invert p-6 text-oninvert lg:col-span-5">
+                        <p class="mono text-xs font-semibold uppercase tracking-[0.16em] text-apricot">
                             Leverage system / 2023–2026
                         </p>
                         <h3 class="mt-2 text-3xl font-semibold tracking-[-0.035em]">
                             Laravel boilerplate stewardship
                         </h3>
-                        <p class="mt-4 leading-relaxed text-slate-300">
+                        <p class="mt-4 leading-relaxed text-oninvertsoft">
                             A reusable Laravel foundation that concentrates delivery standards: dependencies, developer tooling,
                             reliability practices, and production readiness.
                         </p>
 
                         <div class="mt-6 grid grid-cols-2 gap-3">
-                            <div class="border border-slate-700 p-4">
-                                <p class="mono text-xs text-slate-400">COMMITS</p>
+                            <div class="border border-invertrule p-4">
+                                <p class="mono text-xs text-oninvertfaint">COMMITS</p>
                                 <p class="mt-1 text-3xl font-semibold">233</p>
                             </div>
-                            <div class="border border-slate-700 p-4">
-                                <p class="mono text-xs text-slate-400">LIFECYCLE</p>
+                            <div class="border border-invertrule p-4">
+                                <p class="mono text-xs text-oninvertfaint">LIFECYCLE</p>
                                 <p class="mt-1 text-3xl font-semibold">3+ yrs</p>
                             </div>
                         </div>
 
-                        <p class="mono mt-6 break-words text-xs leading-relaxed text-slate-400">
+                        <p class="mono mt-6 break-words text-xs leading-relaxed text-oninvertfaint">
                             PHP · Laravel · Docker · Composer · testing / quality tooling · delivery conventions
                         </p>
                     </article>
 
-                    <article class="avoid-break min-w-0 border border-ink p-6 lg:col-span-5">
+                    <article class="avoid-break min-w-0 border border-rule p-6 lg:col-span-5">
                         <p class="mono text-xs font-semibold uppercase tracking-[0.16em] text-teal">
                             Independent product studio / 2025–2026
                         </p>
@@ -605,7 +868,7 @@
                         </div>
                     </article>
 
-                    <article class="avoid-break min-w-0 border border-ink bg-[#eaf0ff] p-6 lg:col-span-7">
+                    <article class="avoid-break min-w-0 border border-rule bg-frost p-6 lg:col-span-7">
                         <p class="mono text-xs font-semibold uppercase tracking-[0.16em] text-blue">
                             Integration & application delivery
                         </p>
@@ -653,47 +916,47 @@
                         </p>
                     </div>
 
-                    <div class="grid gap-px overflow-hidden border border-ink bg-ink sm:grid-cols-2 lg:col-span-8">
+                    <div class="grid gap-px overflow-hidden border border-rule bg-rule sm:grid-cols-2 lg:col-span-8">
                         <div class="min-w-0 bg-paper p-5">
                             <p class="mono text-xs font-semibold uppercase tracking-[0.15em] text-amber">
                                 Application core
                             </p>
                             <div class="mt-4 flex flex-wrap gap-2">
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">PHP</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">Laravel</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">Eloquent</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">REST APIs</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">Migrations</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">Seeders</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">OAuth / Socialite</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">PHP</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">Laravel</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">Eloquent</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">REST APIs</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">Migrations</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">Seeders</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">OAuth / Socialite</span>
                             </div>
                         </div>
 
-                        <div class="min-w-0 bg-white p-5">
+                        <div class="min-w-0 bg-raise p-5">
                             <p class="mono text-xs font-semibold uppercase tracking-[0.15em] text-teal">
                                 Frontend delivery
                             </p>
                             <div class="mt-4 flex flex-wrap gap-2">
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">Blade</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">Livewire</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">Tailwind CSS</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">Alpine.js</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">Vue</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">JavaScript</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">TypeScript</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">Blade</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">Livewire</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">Tailwind CSS</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">Alpine.js</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">Vue</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">JavaScript</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">TypeScript</span>
                             </div>
                         </div>
 
-                        <div class="min-w-0 bg-white p-5">
+                        <div class="min-w-0 bg-raise p-5">
                             <p class="mono text-xs font-semibold uppercase tracking-[0.15em] text-blue">
                                 Quality & reliability
                             </p>
                             <div class="mt-4 flex flex-wrap gap-2">
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">Pest</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">PHP Insights</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">Sentry</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">Laravel Telescope</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">Regression remediation</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">Pest</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">PHP Insights</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">Sentry</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">Laravel Telescope</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">Regression remediation</span>
                             </div>
                         </div>
 
@@ -702,13 +965,13 @@
                                 Delivery & developer experience
                             </p>
                             <div class="mt-4 flex flex-wrap gap-2">
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">Docker</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">Docker Compose</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">Vite</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">Composer</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">CI/CD</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">GitHub Actions</span>
-                                <span class="rounded border border-ink px-2.5 py-1 text-sm">AI-assisted workflows</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">Docker</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">Docker Compose</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">Vite</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">Composer</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">CI/CD</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">GitHub Actions</span>
+                                <span class="rounded border border-rule px-2.5 py-1 text-sm">AI-assisted workflows</span>
                             </div>
                         </div>
                     </div>
@@ -716,80 +979,80 @@
             </div>
         </section>
 
-        <section id="career" class="border-b border-line bg-ink text-paper">
+        <section id="career" class="border-b border-line bg-invert text-oninvert">
             <div class="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-10">
                 <div class="grid gap-10 lg:grid-cols-12">
                     <div class="lg:col-span-4">
-                        <p class="mono text-xs font-semibold uppercase tracking-[0.18em] text-[#f0bd81]">
+                        <p class="mono text-xs font-semibold uppercase tracking-[0.18em] text-apricot">
                             04 / Career context
                         </p>
                         <h2 class="mt-3 text-4xl font-semibold tracking-[-0.04em]">
                             The experience behind the current system.
                         </h2>
-                        <p class="mt-4 leading-relaxed text-slate-300">
+                        <p class="mt-4 leading-relaxed text-oninvertsoft">
                             Career history below is candidate-provided context; GitHub commit evidence begins in the
                             2021–2026 analysis window.
                         </p>
                     </div>
 
                     <div class="min-w-0 lg:col-span-8">
-                        <div class="grid gap-px overflow-hidden border border-slate-700 bg-slate-700 md:grid-cols-2">
-                            <article class="min-w-0 bg-ink p-6">
-                                <p class="mono text-xs font-semibold uppercase tracking-[0.15em] text-teal">
+                        <div class="grid gap-px overflow-hidden border border-invertrule bg-invertrule md:grid-cols-2">
+                            <article class="min-w-0 bg-invert p-6">
+                                <p class="mono text-xs font-semibold uppercase tracking-[0.15em] text-tealinvert">
                                     Now / 2018–present
                                 </p>
                                 <h3 class="mt-3 text-2xl font-semibold">Solution Architect</h3>
-                                <p class="mt-1 text-sm text-slate-400">The Lightning Group</p>
-                                <p class="mt-4 text-sm leading-relaxed text-slate-300">
+                                <p class="mt-1 text-sm text-oninvertfaint">The Lightning Group</p>
+                                <p class="mt-4 text-sm leading-relaxed text-oninvertsoft">
                                     Platform engineering, internal tooling, delivery standards, product development and AI-assisted engineering enablement.
                                 </p>
                             </article>
 
-                            <article class="min-w-0 bg-ink p-6">
-                                <p class="mono text-xs font-semibold uppercase tracking-[0.15em] text-[#f0bd81]">
+                            <article class="min-w-0 bg-invert p-6">
+                                <p class="mono text-xs font-semibold uppercase tracking-[0.15em] text-apricot">
                                     2015–2017
                                 </p>
                                 <h3 class="mt-3 text-2xl font-semibold">Team Lead</h3>
-                                <p class="mt-1 text-sm text-slate-400">Trantor Inc.</p>
-                                <p class="mt-4 text-sm leading-relaxed text-slate-300">
+                                <p class="mt-1 text-sm text-oninvertfaint">Trantor Inc.</p>
+                                <p class="mt-4 text-sm leading-relaxed text-oninvertsoft">
                                     Led modernization of a legacy CRM into the Yii framework and worked with a cross-functional Agile team.
                                 </p>
                             </article>
 
-                            <article class="min-w-0 bg-ink p-6">
-                                <p class="mono text-xs font-semibold uppercase tracking-[0.15em] text-[#f0bd81]">
+                            <article class="min-w-0 bg-invert p-6">
+                                <p class="mono text-xs font-semibold uppercase tracking-[0.15em] text-apricot">
                                     2009–2015
                                 </p>
                                 <h3 class="mt-3 text-2xl font-semibold">Tech Lead & Consultant</h3>
-                                <p class="mt-1 text-sm text-slate-400">Sympon · NetSolutions · JST Technologies</p>
-                                <p class="mt-4 text-sm leading-relaxed text-slate-300">
+                                <p class="mt-1 text-sm text-oninvertfaint">Sympon · NetSolutions · JST Technologies</p>
+                                <p class="mt-4 text-sm leading-relaxed text-oninvertsoft">
                                     Project architecture, internal operational systems, delivery workflows and team leadership.
                                 </p>
                             </article>
 
-                            <article class="min-w-0 bg-ink p-6">
-                                <p class="mono text-xs font-semibold uppercase tracking-[0.15em] text-teal">
+                            <article class="min-w-0 bg-invert p-6">
+                                <p class="mono text-xs font-semibold uppercase tracking-[0.15em] text-tealinvert">
                                     2008–2009
                                 </p>
                                 <h3 class="mt-3 text-2xl font-semibold">Core PHP Developer</h3>
-                                <p class="mt-1 text-sm text-slate-400">Kayako</p>
-                                <p class="mt-4 text-sm leading-relaxed text-slate-300">
+                                <p class="mt-1 text-sm text-oninvertfaint">Kayako</p>
+                                <p class="mt-4 text-sm leading-relaxed text-oninvertsoft">
                                     Core development work on Fusion and custom CMS development during the early PHP/LAMP era.
                                 </p>
                             </article>
                         </div>
 
                         <div class="mt-5 grid gap-4 md:grid-cols-2">
-                            <div class="border-l-4 border-[#f0bd81] p-4">
+                            <div class="border-l-4 border-apricot p-4">
                                 <p class="font-semibold">Security & enablement</p>
-                                <p class="mt-1 text-sm leading-relaxed text-slate-300">
+                                <p class="mt-1 text-sm leading-relaxed text-oninvertsoft">
                                     Candidate-provided experience includes OWASP / NULL community involvement, secure-PHP education, and security-minded engineering practices.
                                 </p>
                             </div>
 
-                            <div class="border-l-4 border-teal p-4">
+                            <div class="border-l-4 border-tealinvert p-4">
                                 <p class="font-semibold">Learning posture</p>
-                                <p class="mt-1 text-sm leading-relaxed text-slate-300">
+                                <p class="mt-1 text-sm leading-relaxed text-oninvertsoft">
                                     Long-running evolution from PHP/LAMP systems through modern Laravel platforms, quality automation, containerized delivery, and AI-augmented development.
                                 </p>
                             </div>
@@ -801,7 +1064,7 @@
 
         <section id="contact">
             <div class="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-10">
-                <div class="grid gap-6 border-y-4 border-ink py-8 md:grid-cols-12 md:items-center">
+                <div class="grid gap-6 border-y-4 border-rule py-8 md:grid-cols-12 md:items-center">
                     <div class="md:col-span-8">
                         <p class="mono text-xs font-semibold uppercase tracking-[0.18em] text-amber">
                             Next conversation
@@ -814,13 +1077,13 @@
                     <div class="flex flex-wrap gap-3 md:col-span-4 md:justify-end">
                         <a
                             href="https://jdecode.dev"
-                            class="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-paper transition hover:bg-amber"
+                            class="rounded-full bg-invert px-5 py-3 text-sm font-semibold text-oninvert transition hover:bg-amber"
                         >
                             Visit jdecode.dev
                         </a>
                         <a
                             href="https://github.com/jdecode"
-                            class="rounded-full border border-ink px-5 py-3 text-sm font-semibold transition hover:bg-ink hover:text-paper"
+                            class="rounded-full border border-rule px-5 py-3 text-sm font-semibold transition hover:bg-invert hover:text-oninvert"
                         >
                             GitHub profile
                         </a>
@@ -834,5 +1097,25 @@
             </div>
         </section>
     </main>
+
+<script>
+/* Theme resolution lives in the shared jd-theme block in <head>; this only
+   wires the button and keeps its label in sync — including when another tab
+   changes the preference. */
+(function () {
+  var tgl = document.querySelector('[data-theme-toggle]'),
+      glyph = document.getElementById('themeToggleGlyph'),
+      label = document.getElementById('themeToggleLabel');
+  if (!tgl || !window.jdTheme) return;
+  tgl.addEventListener('click', function () { window.jdTheme.toggle(); });
+  window.jdTheme.subscribe(function (t) {
+    var dark = t === 'dark';
+    glyph.textContent = dark ? '◑' : '◐';
+    label.textContent = dark ? 'Daylight' : 'Dusk';
+    tgl.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    tgl.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  });
+})();
+</script>
 </body>
 </html>

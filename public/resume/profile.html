@@ -5,6 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Career profile of Jagdeep Singh Kalsi — 20-year evolution timeline and Git-history evidence.">
 <meta name="color-scheme" content="light dark">
+<script>
+/* jd-theme v1 — shared contract across jdecode.dev + every résumé page.
+   No stored preference means follow the device; a toggle persists the choice
+   and syncs it live to any other tab open on this origin. */
+(function () {
+  var KEY = 'jd-theme',
+      root = document.documentElement,
+      mq = window.matchMedia('(prefers-color-scheme: dark)'),
+      subs = [];
+  function stored() {
+    try {
+      var v = localStorage.getItem(KEY);
+      return v === 'light' || v === 'dark' ? v : null;
+    } catch (e) { return null; }
+  }
+  function resolve() { return stored() || (mq.matches ? 'dark' : 'light'); }
+  function paint(t) {
+    root.setAttribute('data-theme', t);
+    root.classList.toggle('dark', t === 'dark');
+    root.style.colorScheme = t;
+  }
+  function apply() {
+    var t = resolve();
+    paint(t);
+    for (var i = 0; i < subs.length; i++) subs[i](t);
+  }
+  window.jdTheme = {
+    get: resolve,
+    set: function (t) { try { localStorage.setItem(KEY, t); } catch (e) {} apply(); },
+    toggle: function () { this.set(resolve() === 'dark' ? 'light' : 'dark'); },
+    subscribe: function (fn) { subs.push(fn); fn(resolve()); }
+  };
+  mq.addEventListener('change', function () { if (!stored()) apply(); });
+  window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) apply(); });
+  paint(resolve());
+})();
+</script>
 <title>Jagdeep Singh Kalsi — Career Profile</title>
 <style>*,*::before,*::after{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0}img,svg{vertical-align:middle}button{font:inherit}</style>
 </head>
@@ -356,7 +393,7 @@
             <button type="button" data-export="webp" role="menuitem"><span class="mk">▨</span> WEBP image</button>
           </div>
         </div>
-        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle colour theme">◐ theme</button>
+        <button class="theme-toggle" id="themeToggle" data-theme-toggle type="button" aria-pressed="false" aria-label="Toggle colour theme">◐ theme</button>
       </div>
     </div>
 
@@ -726,15 +763,15 @@
 
 <script>
   (function () {
-    // theme toggle
+    // Theme toggle. Resolution itself lives in the shared jd-theme block in <head>; this only
+    // wires the button. Subscribing (rather than reacting to the click) means the label also
+    // follows a theme change pushed in from another tab or from the OS setting.
     var root = document.documentElement;
     var btn = document.getElementById('themeToggle');
-    btn.addEventListener('click', function () {
-      var cur = root.getAttribute('data-theme');
-      if (!cur) {
-        cur = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      }
-      root.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+    btn.addEventListener('click', function () { window.jdTheme.toggle(); });
+    window.jdTheme.subscribe(function (t) {
+      btn.textContent = t === 'dark' ? '☀ light' : '◐ dark';
+      btn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
     });
 
     /* ---------- export / download ---------- */

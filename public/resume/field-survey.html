@@ -5,6 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>J. S. Kalsi — A Field Survey</title>
 <meta name="description" content="Jagdeep Singh Kalsi — Solution Architect. A naturalist's field survey of 7,326 commits across 74 repositories.">
+<meta name="color-scheme" content="light dark">
+<script>
+/* jd-theme v1 — shared contract across jdecode.dev + every résumé page.
+   No stored preference means follow the device; a toggle persists the choice
+   and syncs it live to any other tab open on this origin. */
+(function () {
+  var KEY = 'jd-theme',
+      root = document.documentElement,
+      mq = window.matchMedia('(prefers-color-scheme: dark)'),
+      subs = [];
+  function stored() {
+    try {
+      var v = localStorage.getItem(KEY);
+      return v === 'light' || v === 'dark' ? v : null;
+    } catch (e) { return null; }
+  }
+  function resolve() { return stored() || (mq.matches ? 'dark' : 'light'); }
+  function paint(t) {
+    root.setAttribute('data-theme', t);
+    root.classList.toggle('dark', t === 'dark');
+    root.style.colorScheme = t;
+  }
+  function apply() {
+    var t = resolve();
+    paint(t);
+    for (var i = 0; i < subs.length; i++) subs[i](t);
+  }
+  window.jdTheme = {
+    get: resolve,
+    set: function (t) { try { localStorage.setItem(KEY, t); } catch (e) {} apply(); },
+    toggle: function () { this.set(resolve() === 'dark' ? 'light' : 'dark'); },
+    subscribe: function (fn) { subs.push(fn); fn(resolve()); }
+  };
+  mq.addEventListener('change', function () { if (!stored()) apply(); });
+  window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) apply(); });
+  paint(resolve());
+})();
+</script>
 <style>
 /* ============================================================
    A FIELD SURVEY — J. S. Kalsi
@@ -217,7 +255,7 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:560;line-height:1.02;l
 </style>
 </head>
 <body>
-<button class="toggle" id="themeToggle" aria-label="Toggle day / dusk">✷ dusk</button>
+<button class="toggle" id="themeToggle" data-theme-toggle type="button" aria-pressed="false" aria-label="Toggle day / dusk">✷ dusk</button>
 <div id="tip" role="status" aria-live="polite"></div>
 
 <header class="hero">
@@ -406,7 +444,13 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:560;line-height:1.02;l
   "use strict";
   var SVGNS="http://www.w3.org/2000/svg";
   var reduce=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
-  function el(n,a){var e=document.createElementNS(SVGNS,n);if(a)for(var k in a)e.setAttribute(k,a[k]);return e;}
+  function el(n,a){var e=document.createElementNS(SVGNS,n);if(a)for(var k in a){
+    /* A fill/stroke given as a var() reference must go through inline style — var() is not
+       honoured in SVG presentation attributes. Keeping it a live reference (instead of a
+       resolved hex) is what lets the glyphs re-colour when the theme changes. */
+    if((k==="fill"||k==="stroke")&&/^var\(/.test(a[k]))e.style.setProperty(k,a[k]);
+    else e.setAttribute(k,a[k]);
+  }return e;}
   var tip=document.getElementById("tip");
   function showTip(html,x,y){tip.innerHTML=html;tip.style.opacity="1";
     var w=tip.offsetWidth,h=tip.offsetHeight;
@@ -415,12 +459,16 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:560;line-height:1.02;l
   function hideTip(){tip.style.opacity="0";}
   function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
 
+  /* Theme resolution lives in the shared jd-theme block in <head>; this only wires the button.
+     Subscribing (rather than reacting to the click) means the label also follows a theme change
+     pushed in from another tab or from the OS setting. */
   var root=document.documentElement,tgl=document.getElementById("themeToggle");
-  function curDark(){var t=root.getAttribute("data-theme");if(t)return t==="dark";
-    return window.matchMedia("(prefers-color-scheme:dark)").matches;}
-  function syncToggle(){tgl.textContent=curDark()?"☀ day":"✷ dusk";}
-  tgl.addEventListener("click",function(){root.setAttribute("data-theme",curDark()?"light":"dark");syncToggle();});
-  syncToggle();
+  function onTheme(fn){window.jdTheme.subscribe(fn);}
+  tgl.addEventListener("click",function(){window.jdTheme.toggle();});
+  onTheme(function(t){
+    tgl.textContent=t==="dark"?"☀ day":"✷ dusk";
+    tgl.setAttribute("aria-pressed",t==="dark"?"true":"false");
+  });
 
   /* ---------- DATA ---------- */
   var YEARS=[["2021",173,0],["2022",1844,0],["2023",2378,0],["2024",644,0],["2025",1698,0],["2026",589,0]];
@@ -569,7 +617,10 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:560;line-height:1.02;l
       if(reduce){t0=1;frame(1000);cancelAnimationFrame(raf);}else{t0=0;raf=requestAnimationFrame(frame);}}
     var to;window.addEventListener("resize",function(){clearTimeout(to);to=setTimeout(start,180);});
     start();
-    tgl.addEventListener("click",function(){if(reduce){build();frame(1000);cancelAnimationFrame(raf);}});
+    /* The animation loop re-reads the theme vars every frame, so it self-heals. Under
+       reduced-motion there is no loop, so repaint once whenever the theme actually changes —
+       including changes arriving from another tab or the OS, not just from this button. */
+    onTheme(function(){if(reduce){build();frame(1000);cancelAnimationFrame(raf);}});
   })();
 
   /* ---------- PLATE II: RADIAL CADENCE ---------- */
@@ -620,7 +671,7 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:560;line-height:1.02;l
     CATS.forEach(function(c){
       var d=document.createElement("div");d.className="spec";d.setAttribute("tabindex","0");
       d.setAttribute("aria-label",c.name+", "+c.pct+" percent, "+c.n.toLocaleString()+" commits. "+c.ds);
-      var color=cssv(c.col), gsz=Math.round(46+c.pct*1.9);
+      var color="var("+c.col+")", gsz=Math.round(46+c.pct*1.9);
       d.innerHTML='<div class="fig">'+c.fig+'</div>';
       var gw=document.createElement("div");gw.className="glyphwrap";
       gw.appendChild(glyph(c.shape,color,gsz));d.appendChild(gw);
@@ -633,7 +684,7 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:560;line-height:1.02;l
 
   /* ---------- PLATE IV: EXPEDITION ---------- */
   (function(){
-    var wrap=document.getElementById("expedGrid"),ink=cssv("--sepia");
+    var wrap=document.getElementById("expedGrid"),ink="var(--sepia)";
     EXPED.forEach(function(e){
       var d=document.createElement("div");d.className="coll";
       var g=glyph(e.sp,ink,46);g.setAttribute("class","gl cs");d.appendChild(g);

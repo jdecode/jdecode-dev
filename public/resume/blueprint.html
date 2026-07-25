@@ -5,6 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>J. S. Kalsi — General Arrangement</title>
 <meta name="description" content="Jagdeep Singh Kalsi — Solution Architect. An engineering drawing of 18 years and 7,326 commits.">
+<meta name="color-scheme" content="light dark">
+<script>
+/* jd-theme v1 — shared contract across jdecode.dev + every résumé page.
+   No stored preference means follow the device; a toggle persists the choice
+   and syncs it live to any other tab open on this origin. */
+(function () {
+  var KEY = 'jd-theme',
+      root = document.documentElement,
+      mq = window.matchMedia('(prefers-color-scheme: dark)'),
+      subs = [];
+  function stored() {
+    try {
+      var v = localStorage.getItem(KEY);
+      return v === 'light' || v === 'dark' ? v : null;
+    } catch (e) { return null; }
+  }
+  function resolve() { return stored() || (mq.matches ? 'dark' : 'light'); }
+  function paint(t) {
+    root.setAttribute('data-theme', t);
+    root.classList.toggle('dark', t === 'dark');
+    root.style.colorScheme = t;
+  }
+  function apply() {
+    var t = resolve();
+    paint(t);
+    for (var i = 0; i < subs.length; i++) subs[i](t);
+  }
+  window.jdTheme = {
+    get: resolve,
+    set: function (t) { try { localStorage.setItem(KEY, t); } catch (e) {} apply(); },
+    toggle: function () { this.set(resolve() === 'dark' ? 'light' : 'dark'); },
+    subscribe: function (fn) { subs.push(fn); fn(resolve()); }
+  };
+  mq.addEventListener('change', function () { if (!stored()) apply(); });
+  window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) apply(); });
+  paint(resolve());
+})();
+</script>
 <style>
 /* ============================================================
    GENERAL ARRANGEMENT DRAWING — J.S. Kalsi
@@ -268,7 +306,7 @@ figcaption{font-size:.72rem;color:var(--ink-soft);margin-top:10px;letter-spacing
 </style>
 </head>
 <body>
-<button class="toggle" id="themeToggle" aria-label="Toggle blueprint / whiteprint">◑ Invert</button>
+<button class="toggle" id="themeToggle" data-theme-toggle type="button" aria-pressed="false" aria-label="Toggle blueprint / whiteprint">◑ Blueprint</button>
 
 <div class="sheet">
 <div class="frame">
@@ -495,10 +533,16 @@ figcaption{font-size:.72rem;color:var(--ink-soft);margin-top:10px;letter-spacing
     tip.style.top=Math.max(8,y-h-14)+"px";}
   function hideTip(){tip.style.opacity="0";}
 
+  /* Theme resolution lives in the shared jd-theme block in <head>; this only wires the button.
+     Subscribing (rather than reacting to the click) means the label also follows a theme change
+     pushed in from another tab or from the OS setting. */
   var root=document.documentElement, tgl=document.getElementById("themeToggle");
-  function curDark(){var t=root.getAttribute("data-theme");
-    if(t)return t==="dark";return window.matchMedia("(prefers-color-scheme:dark)").matches;}
-  tgl.addEventListener("click",function(){root.setAttribute("data-theme",curDark()?"light":"dark");});
+  tgl.addEventListener("click",function(){window.jdTheme.toggle();});
+  window.jdTheme.subscribe(function(t){
+    /* Label the destination, not the current state: dark is the cyanotype, light the whiteprint. */
+    tgl.textContent=t==="dark"?"◐ Whiteprint":"◑ Blueprint";
+    tgl.setAttribute("aria-pressed",t==="dark"?"true":"false");
+  });
 
   var YEARS=[["2021",173,0],["2022",1844,0],["2023",2378,0],["2024",644,0],["2025",1698,0],["2026",589,0]];
   var CATS=[

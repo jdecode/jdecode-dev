@@ -4,18 +4,73 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jagdeep Singh Kalsi | Architecture & Engineering</title>
+    <meta name="color-scheme" content="light dark">
+    <script>
+    /* jd-theme v1 — shared contract across jdecode.dev + every résumé page.
+       No stored preference means follow the device; a toggle persists the choice
+       and syncs it live to any other tab open on this origin. */
+    (function () {
+      var KEY = 'jd-theme',
+          root = document.documentElement,
+          mq = window.matchMedia('(prefers-color-scheme: dark)'),
+          subs = [];
+      function stored() {
+        try {
+          var v = localStorage.getItem(KEY);
+          return v === 'light' || v === 'dark' ? v : null;
+        } catch (e) { return null; }
+      }
+      function resolve() { return stored() || (mq.matches ? 'dark' : 'light'); }
+      function paint(t) {
+        root.setAttribute('data-theme', t);
+        root.classList.toggle('dark', t === 'dark');
+        root.style.colorScheme = t;
+      }
+      function apply() {
+        var t = resolve();
+        paint(t);
+        for (var i = 0; i < subs.length; i++) subs[i](t);
+      }
+      window.jdTheme = {
+        get: resolve,
+        set: function (t) { try { localStorage.setItem(KEY, t); } catch (e) {} apply(); },
+        toggle: function () { this.set(resolve() === 'dark' ? 'light' : 'dark'); },
+        subscribe: function (fn) { subs.push(fn); fn(resolve()); }
+      };
+      mq.addEventListener('change', function () { if (!stored()) apply(); });
+      window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) apply(); });
+      paint(resolve());
+    })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
+                        /* theme.extend.colors DEEP-MERGES with Tailwind's built-in scales,
+                           so every shade the markup uses must be declared here or it keeps
+                           its stock value and silently refuses to theme. */
+                        white: 'rgb(var(--c-white) / <alpha-value>)',
+                        slate: {
+                            300: 'rgb(var(--c-slate-300) / <alpha-value>)',
+                            400: 'rgb(var(--c-slate-400) / <alpha-value>)',
+                            500: 'rgb(var(--c-slate-500) / <alpha-value>)',
+                            700: 'rgb(var(--c-slate-700) / <alpha-value>)',
+                            800: 'rgb(var(--c-slate-800) / <alpha-value>)',
+                            900: 'rgb(var(--c-slate-900) / <alpha-value>)'
+                        },
+                        blue: { 500: 'rgb(var(--c-blue-500) / <alpha-value>)' },
+                        purple: { 500: 'rgb(var(--c-purple-500) / <alpha-value>)' },
                         brand: {
-                            900: '#020617', // Slate 950
-                            800: '#0f172a', // Slate 900
-                            700: '#1e293b', // Slate 800
-                            accent: '#38bdf8', // Sky 400
-                            secondary: '#818cf8' // Indigo 400
+                            900: 'rgb(var(--c-brand-900) / <alpha-value>)', // Slate 950
+                            800: 'rgb(var(--c-brand-800) / <alpha-value>)', // Slate 900
+                            700: 'rgb(var(--c-brand-700) / <alpha-value>)', // Slate 800
+                            accent: 'rgb(var(--c-accent) / <alpha-value>)', // Sky 400
+                            secondary: 'rgb(var(--c-secondary) / <alpha-value>)', // Indigo 400
+                            onaccent: 'rgb(var(--c-onaccent) / <alpha-value>)',
+                            glow: 'rgb(var(--c-glow-a) / <alpha-value>)',
+                            glow2: 'rgb(var(--c-glow-b) / <alpha-value>)'
                         }
                     },
                     fontFamily: {
@@ -29,42 +84,327 @@
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;900&family=Fira+Code:wght@400;600&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
     <style>
+        /* ------------------------------------------------------------------
+           LIGHT values — also the no-JS default.
+           Glassmorphism inverted properly: the canvas is a cool grey-blue so
+           the frosted panels (near-white) sit *above* it, with a cool hairline
+           and a soft shadow standing in for the depth blur alone gave on dark.
+           ------------------------------------------------------------------ */
+        :root {
+            --c-canvas: 236 240 247;
+            --c-ink: 15 23 42;
+
+            /* palette shades used by the markup */
+            --c-white: 15 23 42;
+            --c-onaccent: 248 250 252;
+            --c-slate-300: 30 41 59;
+            --c-slate-400: 51 65 85;
+            --c-slate-500: 71 85 105;
+            /* slate-700 is only ever a chip *border* here. Inverted literally it
+               became a mid-grey outline 3.2:1 against the chip fill, turning soft
+               pills into form fields; this holds the 1.4:1 edge weight dark has. */
+            --c-slate-700: 168 181 199;
+            --c-slate-800: 203 213 225;
+            --c-slate-900: 206 215 228;
+            --c-blue-500: 37 99 235;
+            --c-purple-500: 147 51 234;
+            --c-brand-900: 236 240 247;
+            --c-brand-800: 226 232 240;
+            --c-brand-700: 203 213 225;
+            --c-accent: 7 89 133;
+            --c-secondary: 67 56 202;
+            --c-glow-a: 56 189 248;
+            --c-glow-b: 129 140 248;
+
+            /* display-type gradient — large text, so it can stay brighter
+               than the text-weight accent above and still clear 3:1 */
+            --c-grad-a: 2 132 199;
+            --c-grad-b: 79 70 229;
+
+            /* hairline grid overlay */
+            --c-grid: 30 41 59;
+            --a-grid: 0.085;
+
+            /* ambient corner blooms — pale tint at a raised alpha, because 3%
+               neon reads on black and nothing on white. Kept near dark's
+               luminance delta so the wash stays ambient, not a colour cast. */
+            --c-blob-a: 125 211 252;
+            --c-blob-b: 165 180 252;
+            --a-glow: 0.22;
+
+            /* frosted surfaces */
+            --c-glass-panel: 255 255 255;
+            --a-glass-panel: 0.82;
+            --c-glass-hair: 148 163 184;
+            --a-glass-hair: 0.55;
+            --a-toggle-hair: 0.75;
+
+            --c-card-a: 255 255 255;
+            --a-card-a: 0.94;
+            --c-card-b: 226 234 245;
+            --a-card-b: 0.88;
+            --c-card-hair: 148 163 184;
+            --a-card-hair: 0.48;
+            --c-card-hair-lit: 255 255 255;
+            --a-card-hair-lit: 0.95;
+            --a-card-hover-hair: 0.45;
+
+            --sh-panel: 0 1px 2px rgb(15 23 42 / 0.05), 0 12px 32px -14px rgb(30 41 59 / 0.24);
+            --sh-card: 0 1px 2px rgb(15 23 42 / 0.05), 0 14px 34px -16px rgb(30 41 59 / 0.28);
+            --sh-card-hover: 0 22px 44px -14px rgb(7 89 133 / 0.30);
+
+            /* timeline */
+            --c-dot-fill: 255 255 255;
+            --a-rail-fade: 0.12;
+
+            /* scrollbar */
+            --c-scroll-track: 226 232 240;
+            --c-scroll-thumb: 160 174 192;
+            --c-scroll-thumb-hover: 100 116 139;
+        }
+
+        /* DARK values — no-JS fallback for dark devices */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --c-canvas: 2 6 23;
+                --c-ink: 248 250 252;
+
+                --c-white: 255 255 255;
+                --c-onaccent: 255 255 255;
+                --c-slate-300: 203 213 225;
+                --c-slate-400: 148 163 184;
+                --c-slate-500: 100 116 139;
+                --c-slate-700: 51 65 85;
+                --c-slate-800: 30 41 59;
+                --c-slate-900: 15 23 42;
+                --c-blue-500: 59 130 246;
+                --c-purple-500: 168 85 247;
+                --c-brand-900: 2 6 23;
+                --c-brand-800: 15 23 42;
+                --c-brand-700: 30 41 59;
+                --c-accent: 56 189 248;
+                --c-secondary: 129 140 248;
+                --c-glow-a: 56 189 248;
+                --c-glow-b: 129 140 248;
+
+                --c-grad-a: 56 189 248;
+                --c-grad-b: 129 140 248;
+
+                --c-grid: 255 255 255;
+                --a-grid: 0.05;
+
+                --c-blob-a: 56 189 248;
+                --c-blob-b: 129 140 248;
+                --a-glow: 0.03;
+
+                --c-glass-panel: 30 41 59;
+                --a-glass-panel: 0.4;
+                --c-glass-hair: 255 255 255;
+                --a-glass-hair: 0.1;
+                --a-toggle-hair: 0.6;
+
+                --c-card-a: 30 41 59;
+                --a-card-a: 0.7;
+                --c-card-b: 15 23 42;
+                --a-card-b: 0.9;
+                --c-card-hair: 255 255 255;
+                --a-card-hair: 0.05;
+                --c-card-hair-lit: 255 255 255;
+                --a-card-hair-lit: 0.1;
+                --a-card-hover-hair: 0.3;
+
+                --sh-panel: none;
+                --sh-card: none;
+                --sh-card-hover: 0 20px 40px -10px rgb(56 189 248 / 0.15);
+
+                --c-dot-fill: 2 6 23;
+                --a-rail-fade: 0.1;
+
+                --c-scroll-track: 2 6 23;
+                --c-scroll-thumb: 30 41 59;
+                --c-scroll-thumb-hover: 51 65 85;
+            }
+        }
+
+        /* LIGHT again — an explicit choice beats the media query */
+        :root[data-theme="light"] {
+            --c-canvas: 236 240 247;
+            --c-ink: 15 23 42;
+
+            --c-white: 15 23 42;
+            --c-onaccent: 248 250 252;
+            --c-slate-300: 30 41 59;
+            --c-slate-400: 51 65 85;
+            --c-slate-500: 71 85 105;
+            --c-slate-700: 168 181 199;
+            --c-slate-800: 203 213 225;
+            --c-slate-900: 206 215 228;
+            --c-blue-500: 37 99 235;
+            --c-purple-500: 147 51 234;
+            --c-brand-900: 236 240 247;
+            --c-brand-800: 226 232 240;
+            --c-brand-700: 203 213 225;
+            --c-accent: 7 89 133;
+            --c-secondary: 67 56 202;
+            --c-glow-a: 56 189 248;
+            --c-glow-b: 129 140 248;
+
+            --c-grad-a: 2 132 199;
+            --c-grad-b: 79 70 229;
+
+            --c-grid: 30 41 59;
+            --a-grid: 0.085;
+
+            --c-blob-a: 125 211 252;
+            --c-blob-b: 165 180 252;
+            --a-glow: 0.22;
+
+            --c-glass-panel: 255 255 255;
+            --a-glass-panel: 0.82;
+            --c-glass-hair: 148 163 184;
+            --a-glass-hair: 0.55;
+            --a-toggle-hair: 0.75;
+
+            --c-card-a: 255 255 255;
+            --a-card-a: 0.94;
+            --c-card-b: 226 234 245;
+            --a-card-b: 0.88;
+            --c-card-hair: 148 163 184;
+            --a-card-hair: 0.48;
+            --c-card-hair-lit: 255 255 255;
+            --a-card-hair-lit: 0.95;
+            --a-card-hover-hair: 0.45;
+
+            --sh-panel: 0 1px 2px rgb(15 23 42 / 0.05), 0 12px 32px -14px rgb(30 41 59 / 0.24);
+            --sh-card: 0 1px 2px rgb(15 23 42 / 0.05), 0 14px 34px -16px rgb(30 41 59 / 0.28);
+            --sh-card-hover: 0 22px 44px -14px rgb(7 89 133 / 0.30);
+
+            --c-dot-fill: 255 255 255;
+            --a-rail-fade: 0.12;
+
+            --c-scroll-track: 226 232 240;
+            --c-scroll-thumb: 160 174 192;
+            --c-scroll-thumb-hover: 100 116 139;
+        }
+
+        /* DARK again */
+        :root[data-theme="dark"] {
+            --c-canvas: 2 6 23;
+            --c-ink: 248 250 252;
+
+            --c-white: 255 255 255;
+            --c-onaccent: 255 255 255;
+            --c-slate-300: 203 213 225;
+            --c-slate-400: 148 163 184;
+            --c-slate-500: 100 116 139;
+            --c-slate-700: 51 65 85;
+            --c-slate-800: 30 41 59;
+            --c-slate-900: 15 23 42;
+            --c-blue-500: 59 130 246;
+            --c-purple-500: 168 85 247;
+            --c-brand-900: 2 6 23;
+            --c-brand-800: 15 23 42;
+            --c-brand-700: 30 41 59;
+            --c-accent: 56 189 248;
+            --c-secondary: 129 140 248;
+            --c-glow-a: 56 189 248;
+            --c-glow-b: 129 140 248;
+
+            --c-grad-a: 56 189 248;
+            --c-grad-b: 129 140 248;
+
+            --c-grid: 255 255 255;
+            --a-grid: 0.05;
+
+            --c-blob-a: 56 189 248;
+            --c-blob-b: 129 140 248;
+            --a-glow: 0.03;
+
+            --c-glass-panel: 30 41 59;
+            --a-glass-panel: 0.4;
+            --c-glass-hair: 255 255 255;
+            --a-glass-hair: 0.1;
+            --a-toggle-hair: 0.6;
+
+            --c-card-a: 30 41 59;
+            --a-card-a: 0.7;
+            --c-card-b: 15 23 42;
+            --a-card-b: 0.9;
+            --c-card-hair: 255 255 255;
+            --a-card-hair: 0.05;
+            --c-card-hair-lit: 255 255 255;
+            --a-card-hair-lit: 0.1;
+            --a-card-hover-hair: 0.3;
+
+            --sh-panel: none;
+            --sh-card: none;
+            --sh-card-hover: 0 20px 40px -10px rgb(56 189 248 / 0.15);
+
+            --c-dot-fill: 2 6 23;
+            --a-rail-fade: 0.1;
+
+            --c-scroll-track: 2 6 23;
+            --c-scroll-thumb: 30 41 59;
+            --c-scroll-thumb-hover: 51 65 85;
+        }
+
         body {
-            background-color: #020617;
-            color: #f8fafc;
+            background-color: rgb(var(--c-canvas));
+            color: rgb(var(--c-ink));
             overflow-x: hidden;
         }
-        
+
         /* Grid Background Pattern */
         .bg-grid {
-            background-image: 
-                linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-image:
+                linear-gradient(to right, rgb(var(--c-grid) / var(--a-grid)) 1px, transparent 1px),
+                linear-gradient(to bottom, rgb(var(--c-grid) / var(--a-grid)) 1px, transparent 1px);
             background-size: 40px 40px;
             background-position: center center;
         }
 
+        /* Ambient corner blooms — colour and strength both flip with the theme:
+           a 3% neon wash reads on black, a light canvas needs a paler tint at
+           higher alpha to register at all. */
+        .glow-a,
+        .glow-b {
+            opacity: var(--a-glow);
+        }
+        .glow-a { background-color: rgb(var(--c-blob-a)); }
+        .glow-b { background-color: rgb(var(--c-blob-b)); }
+
         /* Glassmorphism Classes */
         .glass-panel {
-            background: rgba(30, 41, 59, 0.4);
+            background: rgb(var(--c-glass-panel) / var(--a-glass-panel));
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgb(var(--c-glass-hair) / var(--a-glass-hair));
+            box-shadow: var(--sh-panel);
+        }
+
+        /* The toggle borrows the glass treatment but, being an interactive
+           control, gets a boundary that clears 3:1 in both themes instead of
+           the decorative panel hairline. */
+        .theme-toggle {
+            border: 1px solid rgb(var(--c-accent) / var(--a-toggle-hair));
         }
 
         .glass-card {
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%);
+            background: linear-gradient(135deg,
+                rgb(var(--c-card-a) / var(--a-card-a)) 0%,
+                rgb(var(--c-card-b) / var(--a-card-b)) 100%);
             backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgb(var(--c-card-hair) / var(--a-card-hair));
+            border-top: 1px solid rgb(var(--c-card-hair-lit) / var(--a-card-hair-lit));
+            border-left: 1px solid rgb(var(--c-card-hair-lit) / var(--a-card-hair-lit));
+            box-shadow: var(--sh-card);
             transition: all 0.3s ease;
         }
 
         .glass-card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 20px 40px -10px rgba(56, 189, 248, 0.15);
-            border-color: rgba(56, 189, 248, 0.3);
+            box-shadow: var(--sh-card-hover);
+            border-color: rgb(var(--c-accent) / var(--a-card-hover-hair));
         }
 
         /* Typography Gradients */
@@ -72,29 +412,29 @@
             background-clip: text;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            background-image: linear-gradient(90deg, #38bdf8, #818cf8);
+            background-image: linear-gradient(90deg, rgb(var(--c-grad-a)), rgb(var(--c-grad-b)));
         }
 
         /* Timeline specific */
         .timeline-dot {
             width: 16px;
             height: 16px;
-            background: #020617;
-            border: 3px solid #38bdf8;
+            background: rgb(var(--c-dot-fill));
+            border: 3px solid rgb(var(--c-accent));
             border-radius: 50%;
             position: absolute;
             left: -8px;
             top: 24px;
             z-index: 10;
         }
-        
+
         .timeline-line {
             position: absolute;
             left: 0;
             top: 0;
             bottom: 0;
             width: 2px;
-            background: linear-gradient(to bottom, #38bdf8, rgba(56,189,248,0.1));
+            background: linear-gradient(to bottom, rgb(var(--c-accent)), rgb(var(--c-accent) / var(--a-rail-fade)));
         }
 
         /* Sticky Section behavior */
@@ -108,23 +448,31 @@
             width: 10px;
         }
         ::-webkit-scrollbar-track {
-            background: #020617;
+            background: rgb(var(--c-scroll-track));
         }
         ::-webkit-scrollbar-thumb {
-            background: #1e293b;
+            background: rgb(var(--c-scroll-thumb));
             border-radius: 5px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #334155;
+            background: rgb(var(--c-scroll-thumb-hover));
         }
     </style>
 </head>
-<body class="font-sans antialiased selection:bg-brand-accent selection:text-white">
+<body class="font-sans antialiased selection:bg-brand-accent selection:text-brand-onaccent">
+
+<!-- Theme toggle -->
+<button type="button" data-theme-toggle aria-pressed="false"
+        aria-label="Switch between light and dark theme"
+        class="fixed top-4 right-4 md:top-6 md:right-6 z-50 glass-panel theme-toggle rounded-full pl-3 pr-4 py-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-brand-accent">
+    <span data-theme-icon aria-hidden="true" class="text-sm leading-none">☾</span>
+    <span data-theme-label>Dark</span>
+</button>
 
 <!-- Fixed Background Elements -->
 <div class="fixed inset-0 z-[-1] bg-grid opacity-50"></div>
-<div class="fixed top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-brand-accent opacity-[0.03] blur-[120px] z-[-1]"></div>
-<div class="fixed bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-brand-secondary opacity-[0.03] blur-[120px] z-[-1]"></div>
+<div class="fixed top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full glow-a blur-[120px] z-[-1]"></div>
+<div class="fixed bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full glow-b blur-[120px] z-[-1]"></div>
 
 <div class="max-w-[1440px] mx-auto px-6 md:px-12 py-12 md:py-24">
 
@@ -135,12 +483,12 @@
                 EST. 2008 // 20+ Years Engineering
             </span>
         </div>
-        
+
         <h1 class="text-5xl md:text-8xl font-black tracking-tighter leading-[0.9] mb-8">
             Jagdeep Singh <br>
             <span class="text-gradient">Kalsi</span>
         </h1>
-        
+
         <div class="max-w-3xl glass-panel p-8 rounded-2xl border-l-4 border-l-brand-accent">
             <h2 class="text-2xl md:text-3xl font-serif italic text-slate-300 mb-6">Solution Architect & Platform Engineer</h2>
             <p class="text-lg md:text-xl text-slate-400 leading-relaxed font-light">
@@ -180,7 +528,7 @@
             <!-- Data Column -->
             <div class="col-span-1 glass-card p-8 rounded-2xl">
                 <h3 class="font-mono text-xl text-brand-accent mb-8">System Profile</h3>
-                
+
                 <div class="space-y-6">
                     <div>
                         <h4 class="text-xs text-slate-500 uppercase tracking-widest mb-3">Architecture & Cloud</h4>
@@ -285,7 +633,7 @@
 
         <div class="lg:col-span-8 relative">
             <div class="timeline-line"></div>
-            
+
             <div class="space-y-16 pl-8">
                 <!-- Job 1 -->
                 <div class="relative glass-card p-8 rounded-2xl">
@@ -297,7 +645,7 @@
                         </div>
                         <div class="font-mono text-slate-500 mt-2 md:mt-0 bg-slate-900 px-3 py-1 rounded">2018 - Present</div>
                     </div>
-                    
+
                     <div class="space-y-4 text-slate-300">
                         <p class="leading-relaxed">
                             Spearheaded internal development programs and established platform engineering guidelines. Engineered highly customized Laravel/Next.js boilerplates enabling teams to deliver value instantly.
@@ -321,7 +669,7 @@
                         </div>
                         <div class="font-mono text-slate-500 mt-2 md:mt-0 bg-slate-900 px-3 py-1 rounded">2015 - 2017</div>
                     </div>
-                    
+
                     <div class="space-y-4 text-slate-300">
                         <p class="leading-relaxed">
                             Led the legacy modernization of a decade-old US code enforcement CRM application to a modern framework (Yii).
@@ -337,7 +685,7 @@
                 <div class="relative glass-card p-8 rounded-2xl">
                     <div class="timeline-dot"></div>
                     <h3 class="text-xl font-bold text-white mb-6">Earlier Career Leadership</h3>
-                    
+
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <div>
                             <h4 class="text-white font-medium mb-1">Team Lead @ Sympon</h4>
@@ -421,7 +769,7 @@
                 <p class="text-lg text-slate-400 leading-relaxed mb-8">
                     Engineering extends past commercial products. I am heavily invested in community building, open-source ecosystems, and information security.
                 </p>
-                
+
                 <div class="space-y-6">
                     <div class="flex gap-4">
                         <div class="mt-1">
@@ -443,10 +791,10 @@
                     </div>
                 </div>
             </div>
-            
+
             <div class="relative h-full min-h-[300px] flex items-center justify-center">
                 <!-- Abstract visual element -->
-                <div class="absolute inset-0 bg-gradient-to-br from-brand-accent/20 to-brand-secondary/20 rounded-full blur-[100px]"></div>
+                <div class="absolute inset-0 bg-gradient-to-br from-brand-glow/20 to-brand-glow2/20 rounded-full blur-[100px]"></div>
                 <div class="relative glass-card p-8 rounded-2xl border border-white/10 text-center z-10 w-full max-w-sm">
                     <div class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-br from-white to-slate-500 mb-4">∞</div>
                     <h3 class="text-xl font-bold text-white mb-2">Continuous Learning</h3>
@@ -457,6 +805,20 @@
     </section>
 
 </div>
+
+<script>
+  (function () {
+    var btn = document.querySelector('[data-theme-toggle]');
+    if (!btn) return;
+    btn.addEventListener('click', function () { window.jdTheme.toggle(); });
+    window.jdTheme.subscribe(function (t) {
+      btn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
+      /* The label always advertises what clicking does next. */
+      btn.querySelector('[data-theme-icon]').textContent = t === 'dark' ? '☀' : '☾';
+      btn.querySelector('[data-theme-label]').textContent = t === 'dark' ? 'Light' : 'Dark';
+    });
+  })();
+</script>
 
 </body>
 </html>
