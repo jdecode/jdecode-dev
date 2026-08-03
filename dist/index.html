@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/jdecode-dev.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Jagdeep Singh Kalsi — Solution Architect & Senior Backend / AI Engineer</title>
+    <meta name="description" content="Portfolio & Architecture showcase of Jagdeep Singh Kalsi: Solution Architect, Senior Laravel Engineer, GCP Cloud Architect & InfoSec Chapter Organiser." />
+    <link rel="icon" type="image/svg+xml" href="/jdecode-dev.svg" />
+    <script>
+      /* jd-theme v1 — shared contract across jdecode.dev + every résumé page.
+         No stored preference means follow the device; a toggle persists the choice
+         and syncs it live to any other tab open on this origin.
+         Runs before Vue mounts so the first paint is already the right theme. */
+      (function () {
+        var KEY = 'jd-theme',
+          root = document.documentElement,
+          mq = window.matchMedia('(prefers-color-scheme: dark)'),
+          subs = [];
+        function stored() {
+          try {
+            var v = localStorage.getItem(KEY);
+            return v === 'light' || v === 'dark' ? v : null;
+          } catch (e) {
+            return null;
+          }
+        }
+        function resolve() {
+          return stored() || (mq.matches ? 'dark' : 'light');
+        }
+        function paint(t) {
+          root.setAttribute('data-theme', t);
+          root.classList.toggle('dark', t === 'dark');
+          root.style.colorScheme = t;
+        }
+        function apply() {
+          var t = resolve();
+          paint(t);
+          for (var i = 0; i < subs.length; i++) subs[i](t);
+        }
+        window.jdTheme = {
+          get: resolve,
+          set: function (t) {
+            try {
+              localStorage.setItem(KEY, t);
+            } catch (e) {}
+            apply();
+          },
+          toggle: function () {
+            this.set(resolve() === 'dark' ? 'light' : 'dark');
+          },
+          subscribe: function (fn) {
+            subs.push(fn);
+            fn(resolve());
+          },
+        };
+        mq.addEventListener('change', function () {
+          if (!stored()) apply();
+        });
+        window.addEventListener('storage', function (e) {
+          if (e.key === KEY || e.key === null) apply();
+        });
+        paint(resolve());
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-nhQv9LrW.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BUogmrgW.css">
+  </head>
+  <body class="bg-stone-50 text-gray-800 dark:bg-gray-900 dark:text-gray-200 min-h-screen">
+    <div id="app" class="min-h-screen flex flex-col justify-between items-center"></div>
+  </body>
+</html>
