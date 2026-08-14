@@ -6,7 +6,7 @@ import { readonly, ref } from 'vue'
  * The source of truth is the inline script in index.html: it resolves the theme and paints
  * `<html>` before Vue mounts (so there is no flash of the wrong theme), owns the localStorage
  * key, follows the OS setting while no override is stored, and syncs changes across tabs.
- * This module only mirrors that state into a ref, so templates can react to it — the gallery
+ * This module only mirrors that state into a ref, so templates can react to it - the gallery
  * needs it to swap between the light and dark thumbnail sets.
  */
 
