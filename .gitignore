@@ -4,4 +4,6 @@ vendor
 *.log
 .tmp
 olympus
+.worktrees
+dist
 
