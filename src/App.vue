@@ -3,28 +3,37 @@ import ThemeToggle from './components/ThemeToggle.vue'
 import SideNav from './components/SideNav.vue'
 import BackToTop from './components/BackToTop.vue'
 import Header from './components/Header.vue'
+import ArchitectureTelemetry from './components/ArchitectureTelemetry.vue'
 import TechStack from './components/TechStack.vue'
 import Experience from './components/Experience.vue'
 import Work from './components/Work.vue'
 import Resumes from './components/Resumes.vue'
 import Footer from './components/Footer.vue'
+import ImmersiveBackground from './components/three/ImmersiveBackground.vue'
 </script>
 
 <template>
   <div
-    class="flex min-h-screen w-full flex-col items-center bg-stone-50 text-gray-800 transition-colors duration-300 selection:bg-orange-500 selection:text-white dark:bg-gray-900 dark:text-gray-100">
-    <ThemeToggle />
-    <SideNav />
-    <BackToTop />
+    class="flex min-h-screen w-full flex-col items-center text-gray-800 transition-colors duration-300 selection:bg-orange-500 selection:text-white dark:text-gray-100 bg-transparent">
+    
+    <ImmersiveBackground />
 
-    <main class="flex w-full flex-col items-center">
-      <Header />
-      <TechStack />
-      <Experience />
-      <Work />
-      <Resumes />
-    </main>
+    <!-- Main Content Wrapper: Ensure interactions work above the 3D layer -->
+    <div class="relative z-10 w-full flex flex-col items-center pointer-events-auto">
+      <ThemeToggle />
+      <SideNav />
+      <BackToTop />
 
-    <Footer />
+      <main class="flex w-full flex-col items-center">
+        <Header />
+        <ArchitectureTelemetry />
+        <TechStack />
+        <Experience />
+        <Work />
+        <Resumes />
+      </main>
+
+      <Footer />
+    </div>
   </div>
 </template>

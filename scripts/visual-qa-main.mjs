@@ -19,13 +19,36 @@ async function runVisualQA() {
   const browser = await chromium.launch();
   
   try {
+    // Helper to scroll and warm images
+    async function preparePage(page) {
+      await page.goto(url, { waitUntil: 'networkidle' });
+      // Scroll down slowly to trigger any viewports & warm WebP assets
+      await page.evaluate(async () => {
+        await new Promise((resolve) => {
+          let totalHeight = 0;
+          const distance = 400;
+          const timer = setInterval(() => {
+            const scrollHeight = document.body.scrollHeight;
+            window.scrollBy(0, distance);
+            totalHeight += distance;
+            if (totalHeight >= scrollHeight) {
+              clearInterval(timer);
+              window.scrollTo(0, 0);
+              resolve();
+            }
+          }, 50);
+        });
+      });
+      await page.waitForTimeout(500);
+    }
+
     // 1. Desktop Light Mode
     const contextLight = await browser.newContext({
       viewport: { width: 1280, height: 900 },
       colorScheme: 'light'
     });
     const pageLight = await contextLight.newPage();
-    await pageLight.goto(url, { waitUntil: 'networkidle' });
+    await preparePage(pageLight);
     await pageLight.screenshot({ path: path.join(ROOT, '.tmp/visual-qa-main-light.png'), fullPage: true });
     console.log('Captured .tmp/visual-qa-main-light.png');
     await contextLight.close();
@@ -36,9 +59,9 @@ async function runVisualQA() {
       colorScheme: 'dark'
     });
     const pageDark = await contextDark.newPage();
-    await pageDark.goto(url, { waitUntil: 'networkidle' });
+    await preparePage(pageDark);
     await pageDark.evaluate(() => window.jdTheme.set('dark'));
-    await pageDark.waitForTimeout(300);
+    await pageDark.waitForTimeout(400);
     await pageDark.screenshot({ path: path.join(ROOT, '.tmp/visual-qa-main-dark.png'), fullPage: true });
     console.log('Captured .tmp/visual-qa-main-dark.png');
     await contextDark.close();
@@ -50,9 +73,9 @@ async function runVisualQA() {
       colorScheme: 'dark'
     });
     const pageMobileDark = await contextMobileDark.newPage();
-    await pageMobileDark.goto(url, { waitUntil: 'networkidle' });
+    await preparePage(pageMobileDark);
     await pageMobileDark.evaluate(() => window.jdTheme.set('dark'));
-    await pageMobileDark.waitForTimeout(300);
+    await pageMobileDark.waitForTimeout(400);
     await pageMobileDark.screenshot({ path: path.join(ROOT, '.tmp/visual-qa-main-mobile-dark.png'), fullPage: true });
     console.log('Captured .tmp/visual-qa-main-mobile-dark.png');
     await contextMobileDark.close();

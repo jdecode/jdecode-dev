@@ -1,7 +1,4 @@
 <script setup>
-// The name treatment is deliberately the one from the live site - big, plain, orange
-// initials. Everything added around it stays at overview level: one role line, the
-// three long-standing taglines, and one sentence of context.
 const taglines = [
   { before: 'PHP programmer since ', accent: '2006' },
   { before: 'Creating websites in ', accent: 'Javascript since 2002' },
@@ -22,92 +19,109 @@ const links = [
 </script>
 
 <template>
-  <!-- Extra top padding on small screens keeps this clear of the fixed theme toggle. -->
-  <header id="intro" class="w-full max-w-5xl px-6 pb-8 pt-20 sm:pt-12">
-    <!-- Contact row -->
-    <div class="flex flex-wrap items-center justify-center gap-3 sm:justify-end">
-      <a
-        v-for="link in links"
-        :key="link.href"
-        :href="link.href"
-        target="_blank"
-        rel="noopener noreferrer"
-        title="[new tab]"
-        class="flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 transition-colors hover:border-orange-500 hover:text-orange-600 dark:border-gray-700 dark:text-gray-300 dark:hover:text-orange-400">
-        <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path :d="link.icon" />
-        </svg>
-        {{ link.label }}
-      </a>
-      <a
-        href="mailto:jdecode@gmail.com"
-        class="rounded-lg bg-orange-600 px-4 py-1.5 text-sm text-white transition-colors hover:bg-orange-500">
-        Contact
-      </a>
+  <header id="intro" class="w-full max-w-5xl px-6 pb-8 pt-16 sm:pt-12">
+    <!-- Top Bar: Status + Quick Links -->
+    <div class="flex flex-col items-center justify-between gap-4 sm:flex-row bg-white/60 dark:bg-gray-900/60 backdrop-blur-md p-4 rounded-3xl border border-gray-200 dark:border-gray-800">
+      <!-- Status Pill -->
+      <div class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs text-emerald-800 dark:text-emerald-300">
+        <span class="relative flex h-2 w-2">
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+        </span>
+        <span>Open for Full-Remote Solution Architect &amp; Senior Roles</span>
+      </div>
+
+      <!-- Links & Contact -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <a
+          v-for="link in links"
+          :key="link.href"
+          :href="link.href"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="[new tab]"
+          class="flex items-center gap-2 rounded-lg border border-gray-300 bg-white/70 px-3 py-1.5 text-xs text-gray-700 backdrop-blur transition-all hover:border-orange-500 hover:text-orange-600 dark:border-gray-700 dark:bg-gray-800/70 dark:text-gray-300 dark:hover:text-orange-400">
+          <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path :d="link.icon" />
+          </svg>
+          {{ link.label }}
+        </a>
+        <a
+          href="mailto:jdecode@gmail.com"
+          class="rounded-lg bg-orange-600 px-3.5 py-1.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-orange-500">
+          Contact
+        </a>
+      </div>
     </div>
 
-    <!-- Name -->
-    <div class="mt-14 text-center">
-      <div class="flex justify-center text-4xl sm:text-5xl">
+    <!-- Hero Identity Treatment -->
+    <div class="mt-12 text-center bg-white/60 dark:bg-gray-900/60 backdrop-blur-md p-8 rounded-[3rem] border border-gray-200 dark:border-gray-800 shadow-xl">
+      <!-- Big Plain Initials & Name -->
+      <div class="flex justify-center text-4xl sm:text-5xl font-light tracking-wide">
         <div>
-          <span class="text-orange-600 text-6xl sm:text-7xl">J</span>
+          <span class="text-orange-600 font-bold text-6xl sm:text-7xl">J</span>
           <span>A</span>
           <span>G</span>
         </div>
         <div>
-          <span class="text-orange-600 text-6xl sm:text-7xl">D</span>
+          <span class="text-orange-600 font-bold text-6xl sm:text-7xl">D</span>
           <span>E</span>
           <span>E</span>
           <span>P</span>
         </div>
       </div>
-      <div class="mt-8 flex justify-center text-5xl sm:text-7xl">
+      <div class="mt-4 flex justify-center text-5xl sm:text-7xl font-bold tracking-tight">
         <span class="text-orange-600">SINGH</span>
       </div>
 
-      <p class="mt-10 text-2xl text-gray-700 dark:text-gray-300 sm:text-3xl">
+      <h1 class="mt-6 text-2xl font-semibold tracking-tight text-gray-800 dark:text-gray-200 sm:text-3xl">
         Solution Architect &amp; Senior Laravel / PHP Engineer
+      </h1>
+
+      <p class="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-gray-600 dark:text-gray-400">
+        I design and own production backends end-to-end — the distributed services,
+        the queued pipelines, third-party APIs, and the multi-cloud infrastructure they run on.
       </p>
+
+      <!-- Long-standing taglines -->
+      <div class="mt-10 flex flex-col items-center gap-2.5 text-center text-lg sm:text-xl font-light">
+        <p v-for="line in taglines" :key="line.accent" class="text-gray-700 dark:text-gray-300">
+          {{ line.before }}<span class="font-medium text-orange-600 dark:text-orange-500">{{ line.accent }}</span>
+        </p>
+        <p title="July 2023 : Changing my view on me being a 'full-stack'" class="text-gray-700 dark:text-gray-300">
+          <span class="text-orange-600 line-through dark:text-orange-500 font-medium">NOT</span>
+          <span class="italic text-orange-600 dark:text-orange-500 font-medium"> May be</span>
+          a full-stack developer
+        </p>
+      </div>
     </div>
 
-    <!-- Taglines, kept from the live site -->
-    <div class="mt-10 flex flex-col items-center gap-4 text-center text-xl sm:text-2xl">
-      <p v-for="line in taglines" :key="line.accent">
-        {{ line.before }}<span class="text-orange-600 dark:text-orange-500">{{ line.accent }}</span>
-      </p>
-      <p title="July 2023 : Changing my view on me being a 'full-stack'">
-        <span class="text-orange-600 line-through dark:text-orange-500">NOT</span>
-        <span class="italic text-orange-600 dark:text-orange-500"> May be</span>
-        a full-stack developer
-      </p>
-    </div>
-
-    <p class="mx-auto mt-10 max-w-2xl text-center text-lg leading-relaxed text-gray-600 dark:text-gray-400">
-      I design and own production backends end to end - the services, the APIs they talk to,
-      and the cloud they run on.
-    </p>
-
-    <!-- Jump links - the fixed left rail takes over from lg up. -->
-    <div class="mt-10 flex flex-wrap justify-center gap-3 lg:hidden">
+    <!-- Jump links (Visible on mobile/tablet; left rail handles desktop) -->
+    <div class="mt-10 flex flex-wrap justify-center gap-2.5 lg:hidden">
+      <a
+        href="#architecture"
+        class="rounded-lg border border-gray-300 bg-white/60 px-3.5 py-2 text-xs font-medium text-gray-700 transition-colors hover:border-orange-500 hover:text-orange-600 dark:border-gray-700 dark:bg-gray-800/60 dark:text-gray-300 dark:hover:text-orange-400">
+        Architecture
+      </a>
       <a
         href="#stack"
-        class="rounded-lg border border-gray-300 px-5 py-2.5 transition-colors hover:border-orange-500 hover:text-orange-600 dark:border-gray-700 dark:hover:text-orange-400">
-        Tech stack
+        class="rounded-lg border border-gray-300 bg-white/60 px-3.5 py-2 text-xs font-medium text-gray-700 transition-colors hover:border-orange-500 hover:text-orange-600 dark:border-gray-700 dark:bg-gray-800/60 dark:text-gray-300 dark:hover:text-orange-400">
+        Tech Stack
       </a>
       <a
         href="#experience"
-        class="rounded-lg border border-gray-300 px-5 py-2.5 transition-colors hover:border-orange-500 hover:text-orange-600 dark:border-gray-700 dark:hover:text-orange-400">
+        class="rounded-lg border border-gray-300 bg-white/60 px-3.5 py-2 text-xs font-medium text-gray-700 transition-colors hover:border-orange-500 hover:text-orange-600 dark:border-gray-700 dark:bg-gray-800/60 dark:text-gray-300 dark:hover:text-orange-400">
         Experience
       </a>
       <a
         href="#work"
-        class="rounded-lg border border-gray-300 px-5 py-2.5 transition-colors hover:border-orange-500 hover:text-orange-600 dark:border-gray-700 dark:hover:text-orange-400">
-        Selected work
+        class="rounded-lg border border-gray-300 bg-white/60 px-3.5 py-2 text-xs font-medium text-gray-700 transition-colors hover:border-orange-500 hover:text-orange-600 dark:border-gray-700 dark:bg-gray-800/60 dark:text-gray-300 dark:hover:text-orange-400">
+        Selected Work
       </a>
       <a
         href="#resumes"
-        class="rounded-lg border border-orange-500/40 bg-orange-500/10 px-5 py-2.5 text-orange-700 transition-colors hover:bg-orange-500/20 dark:text-orange-400">
-        Résumé experiments
+        class="rounded-lg border border-orange-500/40 bg-orange-500/10 px-3.5 py-2 text-xs font-medium text-orange-700 transition-colors hover:bg-orange-500/20 dark:text-orange-400">
+        Résumé Takes (8)
       </a>
     </div>
   </header>
