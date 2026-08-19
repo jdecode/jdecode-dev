@@ -21,7 +21,7 @@ const links = [
 <template>
   <header id="intro" class="w-full max-w-5xl px-6 pb-8 pt-16 sm:pt-12">
     <!-- Top Bar: Status + Quick Links -->
-    <div class="flex flex-col items-center justify-between gap-4 sm:flex-row bg-white/60 dark:bg-gray-900/60 backdrop-blur-md p-4 rounded-3xl border border-gray-200 dark:border-gray-800">
+    <div class="flex flex-col items-center justify-between gap-4 sm:flex-row bg-white/45 dark:bg-gray-900/45 backdrop-blur-md p-4 rounded-3xl border border-gray-200 dark:border-gray-800">
       <!-- Status Pill -->
       <div class="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3.5 py-1 text-xs text-orange-700 dark:text-orange-400">
         <span class="relative flex h-2 w-2">
@@ -55,7 +55,7 @@ const links = [
     </div>
 
     <!-- Hero Identity Treatment -->
-    <div class="mt-12 text-center bg-white/60 dark:bg-gray-900/60 backdrop-blur-md p-8 rounded-[3rem] border border-gray-200 dark:border-gray-800 shadow-xl">
+    <div class="mt-12 text-center bg-white/45 dark:bg-gray-900/45 backdrop-blur-md p-8 rounded-[3rem] border border-gray-200 dark:border-gray-800 shadow-xl">
       <!-- Big Plain Initials & Name -->
       <div class="flex justify-center text-4xl sm:text-5xl font-light tracking-wide">
         <div>
