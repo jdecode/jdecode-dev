@@ -157,9 +157,14 @@ const activeDiscipline = ref(null)
     <!-- 3. Boulevard / DAPV Architecture Matrix -->
     <div class="mt-8 bg-white/60 dark:bg-gray-900/60 backdrop-blur-md p-6 rounded-3xl border border-gray-200 dark:border-gray-800">
       <div class="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
-        <h3 class="text-xl font-bold text-gray-900 dark:text-white">
-          Flagship Architecture: UK Multi-Brand Marketplace (4 Services)
-        </h3>
+        <div>
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white">
+            Flagship Architecture: UK Multi-Brand Marketplace
+          </h3>
+          <div class="mt-0.5 text-sm font-normal text-gray-400 dark:text-gray-500">
+            4 Services
+          </div>
+        </div>
         <span class="text-xs text-gray-500 dark:text-gray-400">
           Sole Architect · Google Cloud Run · Pub/Sub · Prism AI · Amazon SP-API
         </span>

@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 const sections = [
   { id: 'intro', label: 'Intro' },
-  { id: 'architecture', label: '3D Architecture' },
+  { id: 'architecture', label: 'Architecture' },
   { id: 'stack', label: 'Tech stack' },
   { id: 'experience', label: 'Experience' },
   { id: 'work', label: 'Selected work' },

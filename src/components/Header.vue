@@ -23,10 +23,10 @@ const links = [
     <!-- Top Bar: Status + Quick Links -->
     <div class="flex flex-col items-center justify-between gap-4 sm:flex-row bg-white/60 dark:bg-gray-900/60 backdrop-blur-md p-4 rounded-3xl border border-gray-200 dark:border-gray-800">
       <!-- Status Pill -->
-      <div class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs text-emerald-800 dark:text-emerald-300">
+      <div class="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3.5 py-1 text-xs text-orange-700 dark:text-orange-400">
         <span class="relative flex h-2 w-2">
-          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-          <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75"></span>
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-orange-500"></span>
         </span>
         <span>Open for Full-Remote Solution Architect &amp; Senior Roles</span>
       </div>
