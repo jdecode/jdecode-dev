@@ -21,7 +21,12 @@ const links = [
 </script>
 
 <template>
-  <header id="intro" class="w-full max-w-5xl px-6 pb-8 pt-16 sm:pt-12">
+  <!--
+    pt-16 clears the fixed picker and theme toggle, which end at y=54 and sit in the corners.
+    The tighter pt-12 only comes back at xl: below ~1136px the bar spans the full width and
+    reaches those corners, and at pt-12 its top edge lands at y=48 — under both of them.
+  -->
+  <header id="intro" class="w-full max-w-5xl px-6 pb-8 pt-16 xl:pt-12">
     <!-- Top Bar: Status + Quick Links -->
     <LiquidGlass
       :radius="24"

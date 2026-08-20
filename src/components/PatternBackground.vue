@@ -12,6 +12,8 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useTheme } from '@/composables/useTheme'
 import { PATTERNS, presetFor } from '@/composables/usePattern'
+import { PATTERN_MOTION, PATTERN_PIVOT } from '@/backdrop.config'
+import { useBackdrop } from '@/composables/useBackdrop'
 
 const props = defineProps({
   pattern: {
@@ -29,6 +31,56 @@ const opacity = computed(() =>
   props.preview ? 1 : presetFor(props.pattern).opacity[theme.value === 'dark' ? 'dark' : 'light']
 )
 
+const { rotate } = useBackdrop()
+
+/** The real viewport, remeasured on resize. Everything else about the layer derives from it. */
+const windowSize = ref({ w: 1440, h: 900 })
+
+/**
+ * Thumbnails never move, whatever the switch says — a swatch that drifts under the cursor is
+ * a worse swatch.
+ */
+const animated = computed(() => rotate.value && !props.preview)
+
+/**
+ * How far the layer is pushed out past each edge, so the sway never drags a bare edge in.
+ *
+ * Derived rather than fixed, because the swing scales with the screen: the pivot sits near one
+ * corner, so the far corner travels `reach × sin(angle)` — 79px at 1440 wide, 221px at 3840.
+ * A constant that covered a 4K screen would waste that much bleed on a phone.
+ */
+const bleed = computed(() => {
+  if (!animated.value) return 0
+  const { w, h } = windowSize.value
+  const { x, y } = PATTERN_PIVOT
+  const reach = Math.max(
+    Math.hypot(x, y),
+    Math.hypot(w - x, y),
+    Math.hypot(x, h - y),
+    Math.hypot(w - x, h - y)
+  )
+  const swing = reach * Math.sin((PATTERN_MOTION.angle * Math.PI) / 180)
+  // +24 of slack: the swing and the drift can peak together, and this is all that stands
+  // between the far corner and a bare edge once sub-pixel rounding is in play.
+  return Math.ceil(swing + Math.max(PATTERN_MOTION.driftX, PATTERN_MOTION.driftY) + 24)
+})
+
+/**
+ * The pivot is quoted from the *page's* top-left corner, but the layer starts one bleed
+ * further out in both axes, so the origin has to be shifted by that much to land on it.
+ */
+const origin = computed(
+  () => `${PATTERN_PIVOT.x + bleed.value}px ${PATTERN_PIVOT.y + bleed.value}px`
+)
+
+/** Amplitudes and periods reach the keyframes as custom properties — see the <style> block. */
+const motionVars = computed(() => ({
+  '--pattern-angle': `${PATTERN_MOTION.angle}deg`,
+  '--pattern-drift-x': `${PATTERN_MOTION.driftX}px`,
+  '--pattern-drift-y': `${PATTERN_MOTION.driftY}px`,
+  animationDuration: `${PATTERN_MOTION.turnPeriod}s, ${PATTERN_MOTION.driftPeriod}s`,
+}))
+
 /**
  * `flow` is the odd one out: not a tile but a single set of lines drawn once across the whole
  * viewport, so nothing repeats. Each line makes one pass edge to edge, and they never cross —
@@ -43,7 +95,12 @@ const PERIOD = 900 // one full undulation per this much width, so wide screens g
 // non-scaling-stroke keeps its line weight through that shrink, and vortex is solid shapes.
 const PREVIEW_BOX = { w: 300, h: 200 }
 
-const viewport = ref(props.preview ? PREVIEW_BOX : { w: 1440, h: 900 })
+/** What the SVG patterns lay themselves out against: the padded box, generated at 1:1. */
+const viewport = computed(() =>
+  props.preview
+    ? PREVIEW_BOX
+    : { w: windowSize.value.w + 2 * bleed.value, h: windowSize.value.h + 2 * bleed.value }
+)
 
 const round = (n) => Math.round(n * 10) / 10
 
@@ -155,9 +212,61 @@ const vortex = computed(() => {
   }
 })
 
+/**
+ * `orbit` is the vortex's flatter cousin: concentric elliptical shells around a focus parked
+ * off the page, so only the outward arcs of each shell ever cross the viewport and the whole
+ * field reads as one sweep rather than a bullseye. Radii grow geometrically, so the bands
+ * widen as they travel — the same self-similarity that keeps the vortex's blades even — and
+ * the opacity cycles through five steps, giving a repeating light-to-dark beat across the stack.
+ */
+const ORBIT = {
+  focus: { x: -0.34, y: 1.28 }, // fractions of the viewport: down and to the left, well outside it
+  squash: 0.52, // ry / rx — flat enough that the arcs read as ellipses, not circles
+  tilt: -16, // degrees, so the sweep rises across the page instead of sitting level
+  growth: 1.13, // radius ratio between neighbouring shells — tight enough that a full
+  // five-step opacity cycle lands inside the viewport rather than running off the edge
+  duty: 0.6, // fraction of the shell-to-shell step each band fills; the rest is gap
+  inner: 0.26, // first shell radius, as a fraction of the viewport diagonal
+  opacities: [0.1, 0.3, 0.5, 0.7, 0.9], // one cycle, repeated outwards
+}
+
+const orbit = computed(() => {
+  const { w, h } = viewport.value
+  const fx = w * ORBIT.focus.x
+  const fy = h * ORBIT.focus.y
+
+  const rad = (ORBIT.tilt * Math.PI) / 180
+  const cos = Math.cos(rad)
+  const sin = Math.sin(rad)
+
+  // How far the shells have to run: the most distant corner, measured in the ellipse's own
+  // frame — un-tilt it, then un-squash it, and the distance left over is that corner's rx.
+  const reach = Math.max(
+    ...[[0, 0], [w, 0], [0, h], [w, h]].map(([x, y]) => {
+      const dx = x - fx
+      const dy = y - fy
+      return Math.hypot(dx * cos + dy * sin, (-dx * sin + dy * cos) / ORBIT.squash)
+    })
+  )
+
+  const bands = []
+  const first = ORBIT.inner * Math.hypot(w, h)
+  for (let r = first, i = 0; r < reach; r *= ORBIT.growth, i++) {
+    bands.push({
+      r: round(r),
+      ry: round(r * ORBIT.squash),
+      // Stroke, not fill: a band centred on the shell radius, thickening in step with it.
+      width: round(r * (ORBIT.growth - 1) * ORBIT.duty),
+      opacity: ORBIT.opacities[i % ORBIT.opacities.length],
+    })
+  }
+
+  return { fx: round(fx), fy: round(fy), bands }
+})
+
 let resizeTimer = 0
 function measure() {
-  viewport.value = { w: window.innerWidth, h: window.innerHeight }
+  windowSize.value = { w: window.innerWidth, h: window.innerHeight }
 }
 function onResize() {
   clearTimeout(resizeTimer)
@@ -179,8 +288,14 @@ onBeforeUnmount(() => {
 <template>
   <div
     class="pattern-backdrop pointer-events-none"
-    :class="[`pattern-${pattern}`, preview ? 'preview absolute inset-0' : 'fixed inset-0 z-0']"
-    :style="{ opacity }"
+    :class="[
+      `pattern-${pattern}`,
+      preview ? 'preview absolute inset-0' : 'fixed z-0',
+      animated ? 'animated' : 'inset-0',
+    ]"
+    :style="animated
+      ? { opacity, inset: `-${bleed}px`, transformOrigin: origin, ...motionVars }
+      : { opacity }"
     aria-hidden="true">
     <!-- Stretched to the viewport rather than tiled; non-scaling-stroke keeps the line
          weight even once the aspect ratio has squashed the geometry. -->
@@ -218,6 +333,26 @@ onBeforeUnmount(() => {
       <path :d="vortex.edge" fill="url(#vortex-edge)" />
     </svg>
     <svg
+      v-else-if="pattern === 'orbit'"
+      class="h-full w-full"
+      :viewBox="`0 0 ${viewport.w} ${viewport.h}`"
+      preserveAspectRatio="none">
+      <!-- Tilted about the focus, so the whole family leans together. -->
+      <g :transform="`rotate(${ORBIT.tilt} ${orbit.fx} ${orbit.fy})`">
+        <ellipse
+          v-for="(band, i) in orbit.bands"
+          :key="i"
+          :cx="orbit.fx"
+          :cy="orbit.fy"
+          :rx="band.r"
+          :ry="band.ry"
+          fill="none"
+          stroke="currentColor"
+          :stroke-opacity="band.opacity"
+          :stroke-width="band.width" />
+      </g>
+    </svg>
+    <svg
       v-else-if="pattern === 'flow'"
       class="h-full w-full"
       :viewBox="`0 0 ${viewport.w} ${viewport.h}`"
@@ -230,6 +365,50 @@ onBeforeUnmount(() => {
 <style scoped>
 .pattern-backdrop {
   --line: #f97316; /* orange-500 */
+}
+
+/**
+ * Turn and drift, on separate clocks.
+ *
+ * `rotate` and `translate` are animated as individual transform properties rather than as one
+ * `transform`, which is the whole point: two `transform` animations on one element would fight
+ * over the same property and the last declared would simply win. Kept apart, they run at
+ * different periods and never settle into a visible loop.
+ */
+@keyframes pattern-turn {
+  0%,
+  100% {
+    rotate: calc(-1 * var(--pattern-angle));
+  }
+
+  50% {
+    rotate: var(--pattern-angle);
+  }
+}
+
+@keyframes pattern-drift {
+  0%,
+  100% {
+    translate: calc(-1 * var(--pattern-drift-x)) calc(-1 * var(--pattern-drift-y));
+  }
+
+  50% {
+    translate: var(--pattern-drift-x) var(--pattern-drift-y);
+  }
+}
+
+/* Amplitudes and durations come from the element's inline custom properties, so the whole
+   motion is tuned from backdrop.config.js and nothing has to be edited in two places. */
+.pattern-backdrop.animated {
+  animation:
+    pattern-turn ease-in-out infinite,
+    pattern-drift ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pattern-backdrop.animated {
+    animation: none;
+  }
 }
 
 /* Thumbnail scale. The tiled patterns need their geometry restated rather than merely shrunk:
@@ -274,6 +453,11 @@ onBeforeUnmount(() => {
 /* Nested spiral blades round a single focus. No tile, no overlap. */
 .pattern-vortex svg {
   color: var(--line); /* the gradient stops pick this up via currentColor */
+}
+
+/* Elliptical shells from an off-page focus, cycling through five weights. */
+.pattern-orbit svg {
+  color: var(--line);
 }
 
 /* One pass of strata across the viewport. No tile, no crossings. */

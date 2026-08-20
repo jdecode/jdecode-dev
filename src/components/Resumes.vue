@@ -1,5 +1,6 @@
 <script setup>
 import LiquidGlass from './LiquidGlass.vue'
+import { RIM_IOR } from '@/composables/liquidGlass'
 
 import { onMounted } from 'vue'
 import { useTheme } from '@/composables/useTheme'
@@ -34,6 +35,7 @@ onMounted(() => {
       :radius="24"
       :bezel="28"
       :thickness="20"
+      :refractive-index="RIM_IOR"
       class="liquid-glass relative text-center bg-white/15 dark:bg-gray-900/20 backdrop-blur-md p-6 rounded-3xl border border-gray-200/70 dark:border-gray-700/60">
       <div class="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 font-mono text-xs font-medium text-orange-700 dark:text-orange-400">
         <span>8 Visual AI Takes · One Source of Truth</span>

@@ -1,6 +1,10 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
-import { buildDisplacementMap } from '@/composables/liquidGlass'
+import {
+  BEZEL_PROFILES,
+  buildDisplacementMap,
+  supportsBackdropSvgFilter,
+} from '@/composables/liquidGlass'
 
 /**
  * A panel that refracts whatever is behind it.
@@ -22,6 +26,17 @@ const props = defineProps({
   /** Glass depth in px. Deeper = the ray travels further sideways, so a stronger bend. */
   thickness: { type: Number, default: 22 },
   refractiveIndex: { type: Number, default: 1.5 },
+  /**
+   * Shape of the glass edge. `convex` is a cabochon — it bends the backdrop inward the whole
+   * way across, which suits a panel. `lip` is the article's switch profile: convex outside,
+   * concave through the middle, so the bend reverses partway and a small control reads as a
+   * groove rather than a tinted pill.
+   */
+  bezelProfile: {
+    type: String,
+    default: 'convex',
+    validator: (v) => v in BEZEL_PROFILES,
+  },
   /* Just enough frost to soften the backdrop. Kept low on purpose: much past this and the
      1px grid smears into flat wash, leaving the refraction no detail to bend. */
   blur: { type: Number, default: 1.2 },
@@ -35,12 +50,8 @@ const host = ref(null)
 const size = ref({ w: 0, h: 0 })
 const map = shallowRef(null)
 
-/** Chrome-only today; everywhere else this stays false and the CSS fallback takes over. */
-const supported =
-  typeof window !== 'undefined' && typeof CSS !== 'undefined' && CSS.supports
-    ? CSS.supports('backdrop-filter', 'url("#a")') ||
-      CSS.supports('-webkit-backdrop-filter', 'url("#a")')
-    : false
+/** Chromium-only today; everywhere else this stays false and the CSS fallback takes over. */
+const supported = supportsBackdropSvgFilter()
 
 /** Padding around the filter region so the rim can sample backdrop from outside the panel. */
 const margin = ref(0)
@@ -62,6 +73,7 @@ function rebuild() {
       thickness: props.thickness,
       refractiveIndex: props.refractiveIndex,
       pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      surface: BEZEL_PROFILES[props.bezelProfile],
     })
     margin.value = Math.ceil(map.value.scale) + 2
   }, map.value ? 120 : 0)
@@ -83,11 +95,24 @@ onBeforeUnmount(() => {
   clearTimeout(timer)
 })
 
-watch([size, () => props.radius, () => props.bezel, () => props.thickness], rebuild)
+watch(
+  [
+    size,
+    () => props.radius,
+    () => props.bezel,
+    () => props.thickness,
+    () => props.refractiveIndex,
+    () => props.bezelProfile,
+  ],
+  rebuild
+)
 </script>
 
 <template>
-  <div ref="host" :style="map ? { backdropFilter: `blur(${blur}px) saturate(${saturate}) url(#${filterId})`, WebkitBackdropFilter: `blur(${blur}px) saturate(${saturate})` } : null">
+  <div
+    ref="host"
+    :class="{ 'no-liquid-glass': !supported }"
+    :style="map ? { backdropFilter: `blur(${blur}px) saturate(${saturate}) url(#${filterId})`, WebkitBackdropFilter: `blur(${blur}px) saturate(${saturate})` } : null">
     <svg v-if="map" class="pointer-events-none absolute h-0 w-0 overflow-hidden" aria-hidden="true" focusable="false">
       <filter
         :id="filterId"

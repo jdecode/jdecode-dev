@@ -10,6 +10,39 @@
  * Pure DOM/maths, no Vue: LiquidGlass.vue drives it, and it can be exercised from node.
  */
 
+/**
+ * Refractive index for the section panels — well past window glass (1.5), so the rim bends the
+ * backdrop roughly twice as far. That is what turns the edge from a subtle shimmer into a lens
+ * you can watch the pattern curl around as the page scrolls. The Intro keeps the default 1.5;
+ * it is the one panel large enough that a bend this strong would read as a smear.
+ */
+export const RIM_IOR = 3.2
+
+/**
+ * Whether this browser will actually *render* an SVG filter referenced from `backdrop-filter`.
+ *
+ * `CSS.supports('backdrop-filter', 'url("#a")')` is not enough, and is actively misleading:
+ * it is a parse check, and Chromium, Gecko and WebKit all parse `url()` in that property
+ * happily. Only Chromium resolves the filter. Trusting the parse check means Firefox and
+ * Safari get an inline `backdrop-filter` that quietly drops the refraction *and* overrides
+ * the element's Tailwind `backdrop-blur-*` fallback — a worse result than never trying.
+ *
+ * So the engine has to be part of the test. `userAgentData.brands` is Chromium-only; the UA
+ * regex covers Chromium browsers that predate it (Safari and Firefox carry no `Chrome/`).
+ */
+export function supportsBackdropSvgFilter() {
+  if (typeof window === 'undefined' || typeof CSS === 'undefined' || !CSS.supports) return false
+
+  const parses =
+    CSS.supports('backdrop-filter', 'url("#a")') ||
+    CSS.supports('-webkit-backdrop-filter', 'url("#a")')
+  if (!parses) return false
+
+  const brands = navigator.userAgentData?.brands
+  if (brands) return brands.some((b) => b.brand === 'Chromium')
+  return /Chrome\/\d+/.test(navigator.userAgent)
+}
+
 /** Sample count along the bezel radius; 128 entries = the reference's 127 steps + endpoint. */
 const SAMPLES = 128
 
@@ -19,29 +52,55 @@ export function convexSquircle(x) {
   return Math.pow(1 - c * c * c * c, 0.25)
 }
 
+/**
+ * The switch profile from the same article: "convex on the outside and concave in the middle".
+ *
+ * Glass climbs steeply from the outer border to a crest, then falls away into a shallow valley
+ * that levels out at the centre. The two halves have opposite slope, so they bend light in
+ * opposite directions: a bright compressed rim with a counter-bend just inside it, which is
+ * what makes a small control read as a groove of glass rather than a flat tinted pill.
+ */
+export function lipBezel(x, { crest = 0.42, floor = 0.12 } = {}) {
+  if (x <= crest) return convexSquircle(x / crest)
+
+  // Raised cosine for the valley, not a mirrored squircle. The squircle leaves the crest
+  // vertically, which meets the convex side's flat top as a cusp — and a cusp is one sample
+  // of enormous slope that sets `maxDisplacement` for the entire map and scales everything
+  // else down around it. This arrives and leaves flat, so the two halves meet smoothly.
+  const t = (x - crest) / (1 - crest)
+  return floor + ((1 - floor) * (1 + Math.cos(Math.PI * t))) / 2
+}
+
+/** Named profiles, so a component can ask for one by string. */
+export const BEZEL_PROFILES = {
+  convex: convexSquircle,
+  lip: lipBezel,
+}
+
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v)
 
 /**
  * Signed lateral offsets across the bezel, normalised to [-1, 1] and measured along the
  * *outward* normal — the axis the map encodes.
  *
- * x runs 0 (outer border, glass thickness ~0) → 1 (inner edge of the bezel, full thickness).
- * A convex bezel bends the ray inward, so these come out negative: the rim samples the
- * backdrop from further inside and magnifies it toward the edge, the way a cabochon does.
+ * x runs 0 (outer border, glass thickness ~0) → 1 (inner edge of the bezel). A convex bezel
+ * bends the ray inward the whole way across, so those offsets come out negative throughout:
+ * the rim samples the backdrop from further inside and magnifies it toward the edge, the way
+ * a cabochon does. A lip bezel changes sign partway, because its slope does.
  */
-export function refractionProfile({ bezel, thickness, refractiveIndex }) {
+export function refractionProfile({ bezel, thickness, refractiveIndex, surface = convexSquircle }) {
   const offsets = new Float64Array(SAMPLES)
   const eta = 1 / refractiveIndex
   const delta = 0.001
 
   for (let i = 0; i < SAMPLES; i++) {
     const x = i / (SAMPLES - 1)
-    const height = thickness * convexSquircle(x)
+    const height = thickness * surface(x)
 
     // Surface normal from the profile's derivative. The surface climbs going inward, so
     // the normal (-dy/dx, 1) tilts outward — this is what steers the refracted ray.
-    const y1 = convexSquircle(clamp01(x - delta))
-    const y2 = convexSquircle(clamp01(x + delta))
+    const y1 = surface(clamp01(x - delta))
+    const y2 = surface(clamp01(x + delta))
     const slope = ((y2 - y1) / (2 * delta)) * (thickness / bezel)
     const len = Math.hypot(-slope, 1)
     const nx = -slope / len
@@ -82,8 +141,14 @@ export function buildDisplacementMap({
   thickness,
   refractiveIndex = 1.5,
   pixelRatio = 1,
+  surface = convexSquircle,
 }) {
-  const { profile, maxDisplacement } = refractionProfile({ bezel, thickness, refractiveIndex })
+  const { profile, maxDisplacement } = refractionProfile({
+    bezel,
+    thickness,
+    refractiveIndex,
+    surface,
+  })
 
   const w = Math.max(1, Math.round(width * pixelRatio))
   const h = Math.max(1, Math.round(height * pixelRatio))

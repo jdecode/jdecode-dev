@@ -16,6 +16,12 @@ export const PATTERNS = [
     opacity: { light: 0.13, dark: 0.1 },
   },
   {
+    id: 'orbit',
+    label: 'Orbit',
+    hint: 'Elliptical shells from an off-page focus',
+    opacity: { light: 0.15, dark: 0.11 },
+  },
+  {
     id: 'flow',
     label: 'Flow',
     hint: 'Strata sweeping across, never crossing',

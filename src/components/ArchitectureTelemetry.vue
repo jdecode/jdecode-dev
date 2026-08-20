@@ -1,5 +1,6 @@
 <script setup>
 import LiquidGlass from './LiquidGlass.vue'
+import { RIM_IOR } from '@/composables/liquidGlass'
 
 import { ref } from 'vue'
 
@@ -69,6 +70,7 @@ const activeDiscipline = ref(null)
       :radius="24"
       :bezel="28"
       :thickness="20"
+      :refractive-index="RIM_IOR"
       class="liquid-glass relative text-center bg-white/15 dark:bg-gray-900/20 backdrop-blur-md p-6 rounded-3xl border border-gray-200/70 dark:border-gray-700/60">
       <div class="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 font-mono text-xs font-medium text-orange-700 dark:text-orange-400">
         <span>Verified Engineering Evidence (2002 – 2026)</span>
@@ -84,10 +86,21 @@ const activeDiscipline = ref(null)
 
     <!-- 1. Headline Metrics Grid -->
     <div class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-      <div
+      <!-- `glass-panel` is gone on purpose: its flat rgba() background is declared after
+           @tailwind utilities, so it would win over the bg-white/* class below and the tiles
+           would never pick up their own weight. These carry more of it than the big panels —
+           they are small and dense with text, so legibility beats transparency here.
+           /80 rather than /85: Tailwind 3.1 only emits slash-opacities from its own scale
+           (…70, 75, 80, 90, 95…), so /85 compiles to nothing at all. -->
+      <LiquidGlass
         v-for="stat in headlineStats"
         :key="stat.label"
-        class="glass-panel flex flex-col justify-between p-4 text-center border bg-white/70 dark:bg-gray-900/70 backdrop-blur-sm border-gray-200/90 dark:border-gray-800/90 rounded-2xl hover:border-orange-500/50 hover:shadow-[0_0_15px_rgba(249,115,22,0.15)] transition-all">
+        :radius="16"
+        :bezel="16"
+        :thickness="14"
+        :refractive-index="RIM_IOR"
+        :blur="2.4"
+        class="liquid-glass relative flex flex-col justify-between p-4 text-center border bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm border-gray-200/90 dark:border-gray-800/90 rounded-2xl hover:border-orange-500/50 hover:shadow-[0_0_15px_rgba(249,115,22,0.15)] transition-all">
         <div class="font-mono text-2xl font-extrabold text-orange-600 dark:text-orange-500 sm:text-3xl">
           {{ stat.value }}
         </div>
@@ -97,7 +110,7 @@ const activeDiscipline = ref(null)
         <div class="mt-1.5 text-[11px] text-gray-500 dark:text-gray-400 leading-tight">
           {{ stat.detail }}
         </div>
-      </div>
+      </LiquidGlass>
     </div>
 
     <!-- 2. Interactive Discipline Mix -->
@@ -105,6 +118,7 @@ const activeDiscipline = ref(null)
       :radius="16"
       :bezel="24"
       :thickness="18"
+      :refractive-index="RIM_IOR"
       class="liquid-glass relative mt-8 rounded-2xl p-6 sm:p-8 border border-gray-200/70 dark:border-gray-700/60 bg-white/15 dark:bg-gray-900/20 backdrop-blur-md shadow-lg">
       <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
         <div>
@@ -169,6 +183,7 @@ const activeDiscipline = ref(null)
       :radius="24"
       :bezel="30"
       :thickness="22"
+      :refractive-index="RIM_IOR"
       class="liquid-glass relative mt-8 bg-white/15 dark:bg-gray-900/20 backdrop-blur-md p-6 rounded-3xl border border-gray-200/70 dark:border-gray-700/60">
       <div class="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
         <div>
