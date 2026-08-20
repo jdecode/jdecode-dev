@@ -16,7 +16,7 @@ import { PATTERNS, presetFor } from '@/composables/usePattern'
 const props = defineProps({
   pattern: {
     type: String,
-    default: 'vortex',
+    default: 'grid',
     validator: (v) => PATTERNS.some((p) => p.id === v),
   },
   /** Thumbnail mode: fills its container rather than the viewport, and ignores the preset weight. */

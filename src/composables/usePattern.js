@@ -66,7 +66,7 @@ export const PATTERNS = [
 ]
 
 const KEY = 'jd-pattern'
-const DEFAULT = 'vortex'
+const DEFAULT = 'grid'
 
 function stored() {
   try {
