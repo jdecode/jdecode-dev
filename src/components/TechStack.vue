@@ -1,4 +1,6 @@
 <script setup>
+import LiquidGlass from './LiquidGlass.vue'
+
 const groups = [
   {
     title: 'Backend & APIs',
@@ -73,7 +75,11 @@ const tools = [
 
 <template>
   <section id="stack" class="w-full max-w-5xl scroll-mt-10 px-6 my-20">
-    <div class="text-center bg-white/60 dark:bg-gray-900/60 backdrop-blur-md p-6 rounded-3xl border border-gray-200 dark:border-gray-800">
+    <LiquidGlass
+      :radius="24"
+      :bezel="28"
+      :thickness="20"
+      class="liquid-glass relative text-center bg-white/15 dark:bg-gray-900/20 backdrop-blur-md p-6 rounded-3xl border border-gray-200/70 dark:border-gray-700/60">
       <div class="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 font-mono text-xs font-medium text-orange-700 dark:text-orange-400">
         <span>Architectural Depth &amp; Tooling</span>
       </div>
@@ -83,7 +89,7 @@ const tools = [
       <p class="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-gray-600 dark:text-gray-400">
         Twenty years of web engineering, grouped by architectural layer and production responsibility.
       </p>
-    </div>
+    </LiquidGlass>
 
     <!-- Interactive Tech Stack Cards Grid -->
     <div class="mt-12 grid gap-6 md:grid-cols-2">

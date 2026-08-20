@@ -7,13 +7,158 @@
  * Light mode runs at 20% and dark at 10%: orange on near-white needs the extra weight to read,
  * while the same lines carry much further against gray-900.
  */
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+
 defineProps({
   pattern: {
     type: String,
     default: 'waves',
     validator: (v) =>
-      ['waves', 'mesh', 'isometric', 'dots', 'blueprint', 'circuit', 'grid'].includes(v),
+      ['vortex', 'flow', 'waves', 'mesh', 'isometric', 'dots', 'blueprint', 'circuit', 'grid'].includes(
+        v
+      ),
   },
+})
+
+/**
+ * `flow` is the odd one out: not a tile but a single set of lines drawn once across the whole
+ * viewport, so nothing repeats. Each line makes one pass edge to edge, and they never cross —
+ * see the amplitude bound below — so the field reads as strata rather than a weave.
+ */
+const GAP = 62 // vertical spacing between lines, in CSS px
+const AMPLITUDE = 88 // peak swing of the most animated line, in CSS px
+const PERIOD = 900 // one full undulation per this much width, so wide screens get more waves,
+// not flatter lines — the geometry is rebuilt against the real viewport rather than stretched.
+
+const viewport = ref({ w: 1440, h: 900 })
+
+const round = (n) => Math.round(n * 10) / 10
+
+/** Catmull-Rom through the sampled points, as cubic beziers — smooth at any zoom. */
+function smooth(points) {
+  let d = `M${round(points[0][0])} ${round(points[0][1])}`
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[i - 1] || points[i]
+    const p1 = points[i]
+    const p2 = points[i + 1]
+    const p3 = points[i + 2] || p2
+    d +=
+      `C${round(p1[0] + (p2[0] - p0[0]) / 6)} ${round(p1[1] + (p2[1] - p0[1]) / 6)}` +
+      ` ${round(p2[0] - (p3[0] - p1[0]) / 6)} ${round(p2[1] - (p3[1] - p1[1]) / 6)}` +
+      ` ${round(p2[0])} ${round(p2[1])}`
+  }
+  return d
+}
+
+/** Same smoothing, run round a closed loop of points. */
+function smoothClosed(points) {
+  return `${smooth(points)}Z`
+}
+
+const flowPaths = computed(() => {
+  const { w, h } = viewport.value
+  const cycles = Math.max(1, Math.round(w / PERIOD))
+
+  /** Shared waveform, normalised to [-1, 1]: three harmonics over the full width. */
+  const waveAt = (x) => {
+    const u = (x / w) * Math.PI * 2 * cycles
+    return (
+      (0.6 * Math.sin(u) + 0.3 * Math.sin(2 * u + 1.1) + 0.15 * Math.sin(3 * u + 2.3)) / 1.05
+    )
+  }
+
+  // Lines start above and end below the viewport, because the whole field drifts by up to
+  // AMPLITUDE and the top and bottom edges would otherwise go bare.
+  const first = -(AMPLITUDE + GAP)
+  const count = Math.ceil((h + 2 * (AMPLITUDE + GAP)) / GAP)
+  const step = Math.max(40, w / 24)
+
+  return Array.from({ length: count }, (_, i) => {
+    // Amplitude ramps down the field so it opens out from calm to swinging. Only the
+    // amplitude varies — every line rides the same waveform, so neighbours differ by a
+    // constant plus (Aᵢ − Aᵢ₋₁)·wave, a few px against a 62px gap. They never cross.
+    const amplitude = AMPLITUDE * (0.55 + 0.45 * (i / Math.max(1, count - 1)))
+    const base = first + i * GAP
+
+    const points = []
+    for (let x = -step; x <= w + step; x += step) points.push([x, base + amplitude * waveAt(x)])
+    return smooth(points)
+  })
+})
+
+/**
+ * `vortex` is the swirl: one logarithmic spiral, r = r₀·e^(bθ), drawn as a ribbon between the
+ * curve and a scaled copy of itself. A log spiral is self-similar under scaling, so the ribbon
+ * widens in step with the turns and never touches the turn before or after it — nested blades
+ * pinching to a single focus, like sheets stacked round a vortex. One path, no repeat, no
+ * overlap; the light falls across it via a gradient rather than per-blade shading.
+ */
+const TIGHTNESS = 0.09 // radius growth per radian — the turn-to-turn spacing
+const DUTY = 0.46 // fraction of each turn the blade fills; the rest is the gap between them
+const FOCUS = { x: 0.44, y: 0.1 } // as a fraction of the viewport
+const SQUASH = 0.7 // vertical scale, so the stack reads as a plane seen at an angle
+
+const vortex = computed(() => {
+  const { w, h } = viewport.value
+  const fx = w * FOCUS.x
+  const fy = h * FOCUS.y
+
+  // Far enough out to clear the most distant corner, whichever one that is.
+  const reach =
+    1.3 *
+    Math.max(
+      Math.hypot(fx, fy / SQUASH),
+      Math.hypot(w - fx, fy / SQUASH),
+      Math.hypot(fx, (h - fy) / SQUASH),
+      Math.hypot(w - fx, (h - fy) / SQUASH)
+    )
+
+  const r0 = 34
+  const thetaMax = Math.log(reach / r0) / TIGHTNESS
+  const spread = Math.exp(TIGHTNESS * Math.PI * 2 * DUTY) // blade thickness, as a radius ratio
+  const step = 0.22
+
+  const at = (theta, scale) => {
+    const r = r0 * Math.exp(TIGHTNESS * theta) * scale
+    return [fx + r * Math.cos(theta), fy + r * Math.sin(theta) * SQUASH]
+  }
+
+  const ribbon = (from, to) => {
+    const inner = []
+    const outer = []
+    for (let t = 0; t <= thetaMax; t += step) {
+      inner.push(at(t, from))
+      outer.push(at(t, to))
+    }
+    outer.reverse()
+    return smoothClosed([...inner, ...outer])
+  }
+
+  return {
+    // The blade face, plus a bright sliver along its outer edge — the highlight is what makes
+    // a flat fill read as a curved surface catching the light.
+    face: ribbon(1, spread),
+    edge: ribbon(spread * 0.87, spread),
+  }
+})
+
+let resizeTimer = 0
+function measure() {
+  viewport.value = { w: window.innerWidth, h: window.innerHeight }
+}
+function onResize() {
+  clearTimeout(resizeTimer)
+  resizeTimer = setTimeout(measure, 150)
+}
+
+onMounted(() => {
+  measure()
+  window.addEventListener('resize', onResize)
+})
+
+onBeforeUnmount(() => {
+  clearTimeout(resizeTimer)
+  window.removeEventListener('resize', onResize)
 })
 </script>
 
@@ -21,7 +166,50 @@ defineProps({
   <div
     class="pattern-backdrop fixed inset-0 z-0 pointer-events-none"
     :class="`pattern-${pattern}`"
-    aria-hidden="true"></div>
+    aria-hidden="true">
+    <!-- Stretched to the viewport rather than tiled; non-scaling-stroke keeps the line
+         weight even once the aspect ratio has squashed the geometry. -->
+    <svg
+      v-if="pattern === 'vortex'"
+      class="h-full w-full"
+      :viewBox="`0 0 ${viewport.w} ${viewport.h}`"
+      preserveAspectRatio="none">
+      <defs>
+        <!-- Stands in for the shading on a curved surface: the stack falls away from the light. -->
+        <linearGradient
+          id="vortex-light"
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1="0"
+          :x2="viewport.w"
+          :y2="viewport.h">
+          <stop offset="0" stop-color="currentColor" stop-opacity="0.62" />
+          <stop offset="0.45" stop-color="currentColor" stop-opacity="0.34" />
+          <stop offset="1" stop-color="currentColor" stop-opacity="0.1" />
+        </linearGradient>
+        <linearGradient
+          id="vortex-edge"
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1="0"
+          :x2="viewport.w"
+          :y2="viewport.h">
+          <stop offset="0" stop-color="currentColor" stop-opacity="1" />
+          <stop offset="0.45" stop-color="currentColor" stop-opacity="0.6" />
+          <stop offset="1" stop-color="currentColor" stop-opacity="0.18" />
+        </linearGradient>
+      </defs>
+      <path :d="vortex.face" fill="url(#vortex-light)" />
+      <path :d="vortex.edge" fill="url(#vortex-edge)" />
+    </svg>
+    <svg
+      v-else-if="pattern === 'flow'"
+      class="h-full w-full"
+      :viewBox="`0 0 ${viewport.w} ${viewport.h}`"
+      preserveAspectRatio="none">
+      <path v-for="(d, i) in flowPaths" :key="i" :d="d" vector-effect="non-scaling-stroke" />
+    </svg>
+  </div>
 </template>
 
 <style scoped>
@@ -32,6 +220,18 @@ defineProps({
 
 .dark .pattern-backdrop {
   opacity: 0.1;
+}
+
+/* Nested spiral blades round a single focus. No tile, no overlap. */
+.pattern-vortex svg {
+  color: var(--line); /* the gradient stops pick this up via currentColor */
+}
+
+/* One pass of strata across the viewport. No tile, no crossings. */
+.pattern-flow path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.4;
 }
 
 /* Long curved sweeps, both axes. Every line arrives at the Intro panel already bending, so

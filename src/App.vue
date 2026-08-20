@@ -17,7 +17,7 @@ import ImmersiveBackground from './components/three/ImmersiveBackground.vue'
   <div
     class="flex min-h-screen w-full flex-col items-center text-gray-800 transition-colors duration-300 selection:bg-orange-500 selection:text-white dark:text-gray-100 bg-transparent">
     
-    <PatternBackground pattern="grid" />
+    <PatternBackground pattern="vortex" />
     <ImmersiveBackground />
 
     <!-- Main Content Wrapper: Ensure interactions work above the 3D layer -->

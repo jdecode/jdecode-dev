@@ -1,4 +1,6 @@
 <script setup>
+import LiquidGlass from './LiquidGlass.vue'
+
 import { ref } from 'vue'
 
 const experiences = [
@@ -104,7 +106,11 @@ function toggleExpand(company) {
 
 <template>
   <section id="experience" class="w-full max-w-5xl scroll-mt-10 px-6 my-20">
-    <div class="text-center bg-white/60 dark:bg-gray-900/60 backdrop-blur-md p-6 rounded-3xl border border-gray-200 dark:border-gray-800">
+    <LiquidGlass
+      :radius="24"
+      :bezel="28"
+      :thickness="20"
+      class="liquid-glass relative text-center bg-white/15 dark:bg-gray-900/20 backdrop-blur-md p-6 rounded-3xl border border-gray-200/70 dark:border-gray-700/60">
       <div class="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 font-mono text-xs font-medium text-orange-700 dark:text-orange-400">
         <span>Leadership &amp; Delivery Track Record</span>
       </div>
@@ -114,7 +120,7 @@ function toggleExpand(company) {
       <p class="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-gray-600 dark:text-gray-400">
         Building for the web since 2002, leading engineering teams and owning production backend architecture since 2008.
       </p>
-    </div>
+    </LiquidGlass>
 
     <!-- Timeline Container -->
     <div class="mt-12 space-y-6">

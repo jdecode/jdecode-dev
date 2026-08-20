@@ -1,4 +1,6 @@
 <script setup>
+import LiquidGlass from './LiquidGlass.vue'
+
 import { ref } from 'vue'
 
 const headlineStats = [
@@ -63,7 +65,11 @@ const activeDiscipline = ref(null)
 
 <template>
   <section id="architecture" class="w-full max-w-5xl scroll-mt-10 px-6 my-20">
-    <div class="text-center bg-white/60 dark:bg-gray-900/60 backdrop-blur-md p-6 rounded-3xl border border-gray-200 dark:border-gray-800">
+    <LiquidGlass
+      :radius="24"
+      :bezel="28"
+      :thickness="20"
+      class="liquid-glass relative text-center bg-white/15 dark:bg-gray-900/20 backdrop-blur-md p-6 rounded-3xl border border-gray-200/70 dark:border-gray-700/60">
       <div class="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 font-mono text-xs font-medium text-orange-700 dark:text-orange-400">
         <span>Verified Engineering Evidence (2002 – 2026)</span>
       </div>
@@ -74,7 +80,7 @@ const activeDiscipline = ref(null)
         Quantified records from 7,326 commits across 74 repositories and 4 production scopes,
         anchored in real distributed systems, domain-driven architectures, and AI pipelines.
       </p>
-    </div>
+    </LiquidGlass>
 
     <!-- 1. Headline Metrics Grid -->
     <div class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
@@ -95,7 +101,11 @@ const activeDiscipline = ref(null)
     </div>
 
     <!-- 2. Interactive Discipline Mix -->
-    <div class="glass-panel mt-8 rounded-2xl p-6 sm:p-8 border border-gray-200 dark:border-gray-800 bg-white/70 dark:bg-gray-900/70 backdrop-blur-md shadow-lg">
+    <LiquidGlass
+      :radius="16"
+      :bezel="24"
+      :thickness="18"
+      class="liquid-glass relative mt-8 rounded-2xl p-6 sm:p-8 border border-gray-200/70 dark:border-gray-700/60 bg-white/15 dark:bg-gray-900/20 backdrop-blur-md shadow-lg">
       <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
         <div>
           <h3 class="text-lg font-bold text-gray-900 dark:text-white">
@@ -152,10 +162,14 @@ const activeDiscipline = ref(null)
           </div>
         </div>
       </div>
-    </div>
+    </LiquidGlass>
 
     <!-- 3. Boulevard / DAPV Architecture Matrix -->
-    <div class="mt-8 bg-white/60 dark:bg-gray-900/60 backdrop-blur-md p-6 rounded-3xl border border-gray-200 dark:border-gray-800">
+    <LiquidGlass
+      :radius="24"
+      :bezel="30"
+      :thickness="22"
+      class="liquid-glass relative mt-8 bg-white/15 dark:bg-gray-900/20 backdrop-blur-md p-6 rounded-3xl border border-gray-200/70 dark:border-gray-700/60">
       <div class="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
         <div>
           <h3 class="text-xl font-bold text-gray-900 dark:text-white">
@@ -209,6 +223,6 @@ const activeDiscipline = ref(null)
           </div>
         </div>
       </div>
-    </div>
+    </LiquidGlass>
   </section>
 </template>

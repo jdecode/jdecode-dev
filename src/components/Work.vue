@@ -1,4 +1,6 @@
 <script setup>
+import LiquidGlass from './LiquidGlass.vue'
+
 const projects = [
   {
     title: 'Marketplace Product Platform',
@@ -53,7 +55,11 @@ const projects = [
 
 <template>
   <section id="work" class="w-full max-w-5xl scroll-mt-10 px-6 my-20">
-    <div class="text-center bg-white/60 dark:bg-gray-900/60 backdrop-blur-md p-6 rounded-3xl border border-gray-200 dark:border-gray-800">
+    <LiquidGlass
+      :radius="24"
+      :bezel="28"
+      :thickness="20"
+      class="liquid-glass relative text-center bg-white/15 dark:bg-gray-900/20 backdrop-blur-md p-6 rounded-3xl border border-gray-200/70 dark:border-gray-700/60">
       <div class="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 font-mono text-xs font-medium text-orange-700 dark:text-orange-400">
         <span>Selected Architecture &amp; Products</span>
       </div>
@@ -63,7 +69,7 @@ const projects = [
       <p class="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-gray-600 dark:text-gray-400">
         Key distributed systems, integration engines, AI pipelines, and community projects (client codenames anonymised).
       </p>
-    </div>
+    </LiquidGlass>
 
     <!-- Project Cards -->
     <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
