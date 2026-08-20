@@ -1,4 +1,6 @@
 <script setup>
+import LiquidGlass from './LiquidGlass.vue'
+
 const taglines = [
   { before: 'PHP programmer since ', accent: '2006' },
   { before: 'Creating websites in ', accent: 'Javascript since 2002' },
@@ -21,7 +23,11 @@ const links = [
 <template>
   <header id="intro" class="w-full max-w-5xl px-6 pb-8 pt-16 sm:pt-12">
     <!-- Top Bar: Status + Quick Links -->
-    <div class="flex flex-col items-center justify-between gap-4 sm:flex-row bg-white/45 dark:bg-gray-900/45 backdrop-blur-md p-4 rounded-3xl border border-gray-200 dark:border-gray-800">
+    <LiquidGlass
+      :radius="24"
+      :bezel="24"
+      :thickness="18"
+      class="liquid-glass relative flex flex-col items-center justify-between gap-4 sm:flex-row bg-white/15 dark:bg-gray-900/20 backdrop-blur-md p-4 rounded-3xl border border-gray-200/70 dark:border-gray-700/60">
       <!-- Status Pill -->
       <div class="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3.5 py-1 text-xs text-orange-700 dark:text-orange-400">
         <span class="relative flex h-2 w-2">
@@ -52,10 +58,14 @@ const links = [
           Contact
         </a>
       </div>
-    </div>
+    </LiquidGlass>
 
     <!-- Hero Identity Treatment -->
-    <div class="mt-12 text-center bg-white/45 dark:bg-gray-900/45 backdrop-blur-md p-8 rounded-[3rem] border border-gray-200 dark:border-gray-800 shadow-xl">
+    <LiquidGlass
+      :radius="48"
+      :bezel="56"
+      :thickness="40"
+      class="liquid-glass relative mt-12 text-center bg-white/15 dark:bg-gray-900/20 backdrop-blur-md p-8 rounded-[3rem] border border-gray-200/70 dark:border-gray-700/60 shadow-xl">
       <!-- Big Plain Initials & Name -->
       <div class="flex justify-center text-4xl sm:text-5xl font-light tracking-wide">
         <div>
@@ -94,7 +104,7 @@ const links = [
           a full-stack developer
         </p>
       </div>
-    </div>
+    </LiquidGlass>
 
     <!-- Jump links (Visible on mobile/tablet; left rail handles desktop) -->
     <div class="mt-10 flex flex-wrap justify-center gap-2.5 lg:hidden">
