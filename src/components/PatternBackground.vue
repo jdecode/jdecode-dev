@@ -4,21 +4,30 @@
  * the Intro panel refracts it, so the pattern wants fine, evenly spread detail — that is what
  * the liquid-glass rim has to bend.
  *
- * Light mode runs at 20% and dark at 10%: orange on near-white needs the extra weight to read,
- * while the same lines carry much further against gray-900.
+ * Weight comes from the pattern's own preset in usePattern.js, not one global number: light
+ * mode needs orange to carry on near-white, dark mode needs far less, and solid shapes need
+ * less than hairlines. `preview` renders the same pattern inside a box instead of the
+ * viewport, for the picker's thumbnails — opaque enough to read at thumbnail size.
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useTheme } from '@/composables/useTheme'
+import { PATTERNS, presetFor } from '@/composables/usePattern'
 
-defineProps({
+const props = defineProps({
   pattern: {
     type: String,
-    default: 'waves',
-    validator: (v) =>
-      ['vortex', 'flow', 'waves', 'mesh', 'isometric', 'dots', 'blueprint', 'circuit', 'grid'].includes(
-        v
-      ),
+    default: 'vortex',
+    validator: (v) => PATTERNS.some((p) => p.id === v),
   },
+  /** Thumbnail mode: fills its container rather than the viewport, and ignores the preset weight. */
+  preview: { type: Boolean, default: false },
 })
+
+const { theme } = useTheme()
+
+const opacity = computed(() =>
+  props.preview ? 1 : presetFor(props.pattern).opacity[theme.value === 'dark' ? 'dark' : 'light']
+)
 
 /**
  * `flow` is the odd one out: not a tile but a single set of lines drawn once across the whole
@@ -30,7 +39,11 @@ const AMPLITUDE = 88 // peak swing of the most animated line, in CSS px
 const PERIOD = 900 // one full undulation per this much width, so wide screens get more waves,
 // not flatter lines — the geometry is rebuilt against the real viewport rather than stretched.
 
-const viewport = ref({ w: 1440, h: 900 })
+// A thumbnail renders the geometry at this nominal size and lets the SVG scale it down; flow's
+// non-scaling-stroke keeps its line weight through that shrink, and vortex is solid shapes.
+const PREVIEW_BOX = { w: 300, h: 200 }
+
+const viewport = ref(props.preview ? PREVIEW_BOX : { w: 1440, h: 900 })
 
 const round = (n) => Math.round(n * 10) / 10
 
@@ -152,6 +165,7 @@ function onResize() {
 }
 
 onMounted(() => {
+  if (props.preview) return // fixed nominal box; nothing to track
   measure()
   window.addEventListener('resize', onResize)
 })
@@ -164,8 +178,9 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="pattern-backdrop fixed inset-0 z-0 pointer-events-none"
-    :class="`pattern-${pattern}`"
+    class="pattern-backdrop pointer-events-none"
+    :class="[`pattern-${pattern}`, preview ? 'preview absolute inset-0' : 'fixed inset-0 z-0']"
+    :style="{ opacity }"
     aria-hidden="true">
     <!-- Stretched to the viewport rather than tiled; non-scaling-stroke keeps the line
          weight even once the aspect ratio has squashed the geometry. -->
@@ -215,11 +230,45 @@ onBeforeUnmount(() => {
 <style scoped>
 .pattern-backdrop {
   --line: #f97316; /* orange-500 */
-  opacity: 0.2;
 }
 
-.dark .pattern-backdrop {
-  opacity: 0.1;
+/* Thumbnail scale. The tiled patterns need their geometry restated rather than merely shrunk:
+   background-size can retile a gradient but cannot shrink a repeating-linear-gradient's period
+   or a radial-gradient's dot radius, so those two are redeclared outright. flow and vortex need
+   nothing here — their SVGs already scale into the box. */
+.preview.pattern-grid {
+  background-size: 15px 15px;
+}
+
+.preview.pattern-blueprint {
+  background-size: 30px 30px, 30px 30px, 6px 6px, 6px 6px;
+}
+
+.preview.pattern-dots {
+  background-image:
+    radial-gradient(var(--line) 1.3px, transparent 1.5px),
+    radial-gradient(var(--line) 0.7px, transparent 0.9px);
+  background-size: 32px 32px, 8px 8px;
+  background-position: 4px 4px, 0 0;
+}
+
+.preview.pattern-isometric {
+  background-image:
+    repeating-linear-gradient(30deg, var(--line) 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(-30deg, var(--line) 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 16px);
+}
+
+.preview.pattern-circuit {
+  background-size: 46px 46px;
+}
+
+.preview.pattern-mesh {
+  background-size: 40px 40px;
+}
+
+.preview.pattern-waves {
+  background-size: 56px 56px;
 }
 
 /* Nested spiral blades round a single focus. No tile, no overlap. */
