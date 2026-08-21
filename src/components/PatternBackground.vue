@@ -18,7 +18,7 @@ import { useBackdrop } from '@/composables/useBackdrop'
 const props = defineProps({
   pattern: {
     type: String,
-    default: 'grid',
+    default: 'none',
     validator: (v) => PATTERNS.some((p) => p.id === v),
   },
   /** Thumbnail mode: fills its container rather than the viewport, and ignores the preset weight. */
@@ -38,9 +38,10 @@ const windowSize = ref({ w: 1440, h: 900 })
 
 /**
  * Thumbnails never move, whatever the switch says — a swatch that drifts under the cursor is
- * a worse swatch.
+ * a worse swatch. Neither does `none`: there is nothing drawn to move, and animating it would
+ * still cost a compositor pass every frame, plus a re-render of every glass panel sampling it.
  */
-const animated = computed(() => rotate.value && !props.preview)
+const animated = computed(() => rotate.value && !props.preview && props.pattern !== 'none')
 
 /**
  * How far the layer is pushed out past each edge, so the sway never drags a bare edge in.

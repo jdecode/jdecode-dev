@@ -69,10 +69,18 @@ export const PATTERNS = [
     hint: 'Plain 48px squares',
     opacity: { light: 0.2, dark: 0.1 },
   },
+  {
+    id: 'none',
+    label: 'None',
+    hint: 'Plain background, no pattern',
+    // Nothing is drawn for this one, so the weight is moot — it is here only so every
+    // preset has the same shape and presetFor() never hands back an entry without it.
+    opacity: { light: 0, dark: 0 },
+  },
 ]
 
 const KEY = 'jd-pattern'
-const DEFAULT = 'grid'
+const DEFAULT = 'none'
 
 function stored() {
   try {
