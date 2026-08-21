@@ -29,7 +29,7 @@
     
     <div id="ui-layer" class="absolute inset-0 flex flex-col justify-between p-6">
         <div class="bg-black/50 backdrop-blur-md border border-white/20 p-4 rounded-xl w-max shadow-lg shadow-black/50">
-            <h1 class="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">Solar System Explorer</h1>
+            <h1 class="text-3xl font-bold text-orange-600">Solar System Explorer</h1>
             <p class="text-gray-300 text-sm mt-1">Interactive 3D Simulation</p>
         </div>
         <div class="bg-black/50 backdrop-blur-md border border-white/20 p-4 rounded-xl w-max shadow-lg shadow-black/50 text-sm">
@@ -60,13 +60,35 @@
         controls.dampingFactor = 0.05;
 
         // 2. Lighting
-        // Drastically reduce ambient light to create a stark day/night contrast
-        const ambientLight = new THREE.AmbientLight(0x050505, 0.1);
+        // Ambient light set to 0 so the exact center of the dark side is strictly pitch-black.
+        const ambientLight = new THREE.AmbientLight(0x000000, 0);
         scene.add(ambientLight);
 
-        // High intensity point light with 0 decay so it illuminates outer planets evenly
-        const sunLight = new THREE.PointLight(0xffffff, 3, 0, 0);
+        // Central core sun light
+        const sunLight = new THREE.PointLight(0xffffff, 1.5, 0, 0);
         scene.add(sunLight);
+
+        // Volumetric Sun approximation: placing 6 dim point lights in a sphere around the sun.
+        // Because these lights are physically offset from the center, they "peek" over the horizon
+        // of the planets, casting a gentle light into the dark side that smoothly gradients down
+        // to 0% at the exact center of the dark side.
+        const lightSpread = 10; 
+        const peripheralIntensity = 0.35; 
+        
+        const lightPositions = [
+            new THREE.Vector3(lightSpread, 0, 0),
+            new THREE.Vector3(-lightSpread, 0, 0),
+            new THREE.Vector3(0, lightSpread, 0),
+            new THREE.Vector3(0, -lightSpread, 0),
+            new THREE.Vector3(0, 0, lightSpread),
+            new THREE.Vector3(0, 0, -lightSpread)
+        ];
+
+        lightPositions.forEach(pos => {
+            const pLight = new THREE.PointLight(0xffffff, peripheralIntensity, 0, 0);
+            pLight.position.copy(pos);
+            scene.add(pLight);
+        });
 
         // 3. Configuration Object
         const TEX_BASE = 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/';
@@ -74,7 +96,10 @@
         const PLANETS_CONFIG = {
             Mercury: { size: 0.6, distance: 10, speed: 0.0434645, texture: TEX_BASE + 'mercurymap.jpg' },
             Venus: { size: 1.2, distance: 15, speed: 0.0170023, texture: TEX_BASE + 'venusmap.jpg' },
-            Earth: { size: 1.3, distance: 21, speed: 0.0104720, texture: TEX_BASE + 'earthmap1k.jpg' },
+            // Uses an 8K high-resolution Blue Marble texture for extreme zooming.
+            // Note: A true high-res political map raster (with borders/cities) is difficult to source securely from public CDNs. 
+            // If you have a local political map image, you can replace this URL with the local path.
+            Earth: { size: 1.3, distance: 21, speed: 0.0104720, texture: 'earth_texture.jpg' },
             Mars: { size: 0.7, distance: 28, speed: 0.0055677, texture: TEX_BASE + 'marsmap1k.jpg' },
             Jupiter: { size: 3.5, distance: 42, speed: 0.0008828, texture: TEX_BASE + 'jupitermap.jpg' },
             Saturn: { size: 2.8, distance: 58, speed: 0.0003555, texture: TEX_BASE + 'saturnmap.jpg' },
@@ -83,7 +108,7 @@
         };
 
         const MOONS_DATA = {
-            Earth: [ { size: 0.3, distance: 2.5, speed: 0.05, texture: TEX_BASE + 'moonmap1k.jpg' } ],
+            Earth: [ { size: 0.3, distance: 2.5, speed: 0.05, texture: 'moon_texture.jpg' } ],
             Mars: [ { size: 0.15, distance: 1.5, speed: 0.06 }, { size: 0.12, distance: 2.2, speed: 0.04 } ],
             Jupiter: [
                 { size: 0.4, distance: 5.5, speed: 0.07, color: 0xffffbb },
