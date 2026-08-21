@@ -17,10 +17,13 @@ export const ROTATE_BY_DEFAULT = false
 
 /**
  * Whether the Three.js particle field — the drifting spots and the lines joining them — is
- * mounted to begin with. Unticking its checkbox skips the mount and the render loop entirely;
- * `three` is bundled either way, so this quietens the page rather than slimming the build.
+ * mounted to begin with. Off by default: a first-time visitor gets the quiet page, and the
+ * checkbox under the pattern picker brings the field back.
+ *
+ * While it is off, the mount and the render loop are skipped entirely; `three` is bundled
+ * either way, so this quietens the page rather than slimming the build.
  */
-export const FLOATING_FIELD_BY_DEFAULT = true
+export const FLOATING_FIELD_BY_DEFAULT = false
 
 /** Pivot for both motions, in px from the page's top-left corner. */
 export const PATTERN_PIVOT = { x: 100, y: 200 }
