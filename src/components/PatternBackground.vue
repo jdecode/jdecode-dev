@@ -265,6 +265,123 @@ const orbit = computed(() => {
   return { fx: round(fx), fy: round(fy), bands }
 })
 
+/**
+ * `solar-system` is the vortex's cousin: the same trick of one focus and squashed ellipses,
+ * except the ellipses are the eight planetary orbits seen from a shallow angle, each carrying
+ * its planet, and the planets carrying their moons on orbits of their own.
+ *
+ * Two things are compressed, because drawn true to scale the picture is unusable:
+ *
+ *  - Orbit radii are logarithmic. Mercury really sits at 1.3% of Neptune's distance, which on
+ *    a 1440px screen is four pixels from the Sun with the inner four planets stacked on top of
+ *    each other. A log scale spreads them to 13% while keeping the order and the shape of the
+ *    gaps — the wide Mars-to-Jupiter jump the asteroid belt lives in still reads as the widest.
+ *  - Planet radii are square-rooted. Jupiter is 11.2 Earths, so at true scale it is a 27px
+ *    blob next to a sub-pixel Mercury; the root pulls that to 8px against 1.5px.
+ *
+ * Moons are drawn to a legible floor rather than to scale at all — Phobos is 0.3% of Mars and
+ * would never survive rounding. Mercury and Venus correctly have none.
+ */
+const SUN = { x: 0.5, y: 0.52 } // as a fraction of the viewport
+const SYSTEM_SQUASH = 0.42 // vertical scale: the plane seen at a shallow angle
+const INNER_ORBIT = 0.13 // Mercury's orbit, as a fraction of Neptune's
+const PLANET_UNIT = 3 // px per √(Earth radius)
+const ORBIT_ALPHA = 0.55
+/* Moons and their orbits sit at half the fade of the planet orbits — they are a pixel or two
+   across, and at the orbits' own weight they would simply disappear. */
+const MOON_ALPHA = Math.min(1, ORBIT_ALPHA * 1.5)
+
+/** au = orbital radius, size = equatorial radius in Earths, angle = where it sits today (rad).
+    Moons: d = orbit radius in planet-radii, s = radius as a fraction of the planet. */
+const PLANETS = [
+  { name: 'Mercury', au: 0.39, size: 0.383, angle: 0.62, moons: [] },
+  { name: 'Venus', au: 0.72, size: 0.949, angle: 2.44, moons: [] },
+  { name: 'Earth', au: 1.0, size: 1.0, angle: 4.12, moons: [{ d: 2.7, s: 0.27, a: 0.9 }] },
+  {
+    name: 'Mars',
+    au: 1.52,
+    size: 0.532,
+    angle: 5.58,
+    moons: [
+      { d: 2.5, s: 0.2, a: 2.1 },
+      { d: 3.6, s: 0.16, a: 4.7 },
+    ],
+  },
+  {
+    name: 'Jupiter',
+    au: 5.2,
+    size: 11.21,
+    angle: 1.15,
+    moons: [
+      { d: 1.55, s: 0.11, a: 0.4 },
+      { d: 1.95, s: 0.1, a: 2.6 },
+      { d: 2.45, s: 0.15, a: 3.9 },
+      { d: 3.0, s: 0.14, a: 5.5 },
+    ],
+  },
+  {
+    name: 'Saturn',
+    au: 9.58,
+    size: 9.45,
+    angle: 3.32,
+    moons: [
+      { d: 1.75, s: 0.14, a: 1.4 },
+      { d: 2.5, s: 0.09, a: 4.3 },
+    ],
+  },
+  {
+    name: 'Uranus',
+    au: 19.2,
+    size: 4.01,
+    angle: 5.02,
+    moons: [
+      { d: 2.0, s: 0.12, a: 0.2 },
+      { d: 2.9, s: 0.1, a: 3.4 },
+    ],
+  },
+  { name: 'Neptune', au: 30.1, size: 3.88, angle: 0.22, moons: [{ d: 2.4, s: 0.17, a: 2.2 }] },
+]
+
+const solarSystem = computed(() => {
+  const { w, h } = viewport.value
+  const cx = w * SUN.x
+  const cy = h * SUN.y
+
+  // Neptune's orbit, sized to the tighter of the two axes so the system always fits.
+  const outer = Math.min(0.46 * w, (0.46 * h) / SYSTEM_SQUASH)
+
+  const lo = Math.log(PLANETS[0].au)
+  const span = Math.log(PLANETS[PLANETS.length - 1].au) - lo
+
+  const on = (r, angle) => [cx + r * Math.cos(angle), cy + r * Math.sin(angle) * SYSTEM_SQUASH]
+
+  const planets = PLANETS.map((p) => {
+    const t = (Math.log(p.au) - lo) / span
+    const orbit = outer * (INNER_ORBIT + t * (1 - INNER_ORBIT))
+    const [px, py] = on(orbit, p.angle)
+    const pr = PLANET_UNIT * Math.sqrt(p.size)
+
+    const moons = p.moons.map((m) => {
+      // Clear of the planet's own disc, and never smaller than the eye can resolve.
+      const ring = Math.max(pr + 2.5, pr * m.d)
+      const [mx, my] = [
+        px + ring * Math.cos(m.a),
+        py + ring * Math.sin(m.a) * SYSTEM_SQUASH,
+      ]
+      return {
+        ring: { rx: round(ring), ry: round(ring * SYSTEM_SQUASH) },
+        cx: round(mx),
+        cy: round(my),
+        r: round(Math.min(2.2, Math.max(0.9, pr * m.s))),
+      }
+    })
+
+    return { name: p.name, orbit: round(orbit), cx: round(px), cy: round(py), r: round(pr), moons }
+  })
+
+  return { cx: round(cx), cy: round(cy), sun: round(PLANET_UNIT * 2.6), planets }
+})
+
 let resizeTimer = 0
 function measure() {
   windowSize.value = { w: window.innerWidth, h: window.innerHeight }
@@ -352,6 +469,55 @@ onBeforeUnmount(() => {
           :stroke-opacity="band.opacity"
           :stroke-width="band.width" />
       </g>
+    </svg>
+    <svg
+      v-else-if="pattern === 'solar-system'"
+      class="h-full w-full"
+      :viewBox="`0 0 ${viewport.w} ${viewport.h}`"
+      preserveAspectRatio="none">
+      <!-- The eight orbits first, so every body sits on top of its own path. -->
+      <ellipse
+        v-for="p in solarSystem.planets"
+        :key="`orbit-${p.name}`"
+        :cx="solarSystem.cx"
+        :cy="solarSystem.cy"
+        :rx="p.orbit"
+        :ry="round(p.orbit * SYSTEM_SQUASH)"
+        fill="none"
+        stroke="currentColor"
+        :stroke-opacity="ORBIT_ALPHA"
+        stroke-width="1"
+        vector-effect="non-scaling-stroke" />
+
+      <circle
+        :cx="solarSystem.cx"
+        :cy="solarSystem.cy"
+        :r="solarSystem.sun"
+        fill="currentColor" />
+
+      <template v-for="p in solarSystem.planets" :key="p.name">
+        <ellipse
+          v-for="(m, j) in p.moons"
+          :key="`ring-${p.name}-${j}`"
+          :cx="p.cx"
+          :cy="p.cy"
+          :rx="m.ring.rx"
+          :ry="m.ring.ry"
+          fill="none"
+          stroke="currentColor"
+          :stroke-opacity="MOON_ALPHA"
+          stroke-width="0.75"
+          vector-effect="non-scaling-stroke" />
+        <circle :cx="p.cx" :cy="p.cy" :r="p.r" fill="currentColor" />
+        <circle
+          v-for="(m, j) in p.moons"
+          :key="`moon-${p.name}-${j}`"
+          :cx="m.cx"
+          :cy="m.cy"
+          :r="m.r"
+          fill="currentColor"
+          :fill-opacity="MOON_ALPHA" />
+      </template>
     </svg>
     <svg
       v-else-if="pattern === 'flow'"
@@ -458,6 +624,11 @@ onBeforeUnmount(() => {
 
 /* Elliptical shells from an off-page focus, cycling through five weights. */
 .pattern-orbit svg {
+  color: var(--line);
+}
+
+/* Eight orbits round one focus, with planets and their moons. No tile, no repeat. */
+.pattern-solar-system svg {
   color: var(--line);
 }
 

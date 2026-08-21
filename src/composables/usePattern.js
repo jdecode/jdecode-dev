@@ -22,6 +22,12 @@ export const PATTERNS = [
     opacity: { light: 0.15, dark: 0.11 },
   },
   {
+    id: 'solar-system',
+    label: 'Solar System',
+    hint: 'Eight orbits, planets and their moons',
+    opacity: { light: 0.3, dark: 0.2 },
+  },
+  {
     id: 'flow',
     label: 'Flow',
     hint: 'Strata sweeping across, never crossing',
