@@ -286,6 +286,14 @@ const SUN = { x: 0.5, y: 0.52 } // as a fraction of the viewport
 const SYSTEM_SQUASH = 0.42 // vertical scale: the plane seen at a shallow angle
 const INNER_ORBIT = 0.13 // Mercury's orbit, as a fraction of Neptune's
 const PLANET_UNIT = 3 // px per √(Earth radius)
+/**
+ * One Earth year, in seconds. Every other planet is scaled off it by its real period, so the
+ * ratios stay true even though the clock does not: Mercury laps in 3.6 minutes, Jupiter takes
+ * three hours, and Neptune's 41-hour circuit is effectively a still frame — which is honest,
+ * since that is exactly how it looks from here.
+ */
+const EARTH_PERIOD = 900
+
 const ORBIT_ALPHA = 0.55
 /* Moons and their orbits sit at half the fade of the planet orbits — they are a pixel or two
    across, and at the orbits' own weight they would simply disappear. */
@@ -294,13 +302,14 @@ const MOON_ALPHA = Math.min(1, ORBIT_ALPHA * 1.5)
 /** au = orbital radius, size = equatorial radius in Earths, angle = where it sits today (rad).
     Moons: d = orbit radius in planet-radii, s = radius as a fraction of the planet. */
 const PLANETS = [
-  { name: 'Mercury', au: 0.39, size: 0.383, angle: 0.62, moons: [] },
-  { name: 'Venus', au: 0.72, size: 0.949, angle: 2.44, moons: [] },
-  { name: 'Earth', au: 1.0, size: 1.0, angle: 4.12, moons: [{ d: 2.7, s: 0.27, a: 0.9 }] },
+  { name: 'Mercury', au: 0.39, size: 0.383, year: 0.2408, angle: 0.62, moons: [] },
+  { name: 'Venus', au: 0.72, size: 0.949, year: 0.6152, angle: 2.44, moons: [] },
+  { name: 'Earth', au: 1.0, size: 1.0, year: 1, angle: 4.12, moons: [{ d: 2.7, s: 0.27, a: 0.9 }] },
   {
     name: 'Mars',
     au: 1.52,
     size: 0.532,
+    year: 1.8808,
     angle: 5.58,
     moons: [
       { d: 2.5, s: 0.2, a: 2.1 },
@@ -311,6 +320,7 @@ const PLANETS = [
     name: 'Jupiter',
     au: 5.2,
     size: 11.21,
+    year: 11.862,
     angle: 1.15,
     moons: [
       { d: 1.55, s: 0.11, a: 0.4 },
@@ -323,6 +333,7 @@ const PLANETS = [
     name: 'Saturn',
     au: 9.58,
     size: 9.45,
+    year: 29.457,
     angle: 3.32,
     moons: [
       { d: 1.75, s: 0.14, a: 1.4 },
@@ -333,15 +344,23 @@ const PLANETS = [
     name: 'Uranus',
     au: 19.2,
     size: 4.01,
+    year: 84.02,
     angle: 5.02,
     moons: [
       { d: 2.0, s: 0.12, a: 0.2 },
       { d: 2.9, s: 0.1, a: 3.4 },
     ],
   },
-  { name: 'Neptune', au: 30.1, size: 3.88, angle: 0.22, moons: [{ d: 2.4, s: 0.17, a: 2.2 }] },
+  { name: 'Neptune', au: 30.1, size: 3.88, year: 164.79, angle: 0.22, moons: [{ d: 2.4, s: 0.17, a: 2.2 }] },
 ]
 
+/**
+ * Geometry is built as *circles*, and the whole plane is squashed once by the group transform
+ * in the template. That is what makes the motion possible: a planet on an elliptical path
+ * cannot be moved by a rotation, but a planet on a circular path can — and the squash then
+ * turns that rotation into travel along the ellipse for free. The bodies themselves get the
+ * squash undone locally, so planets and moons stay round on a flattened plane.
+ */
 const solarSystem = computed(() => {
   const { w, h } = viewport.value
   const cx = w * SUN.x
@@ -353,34 +372,48 @@ const solarSystem = computed(() => {
   const lo = Math.log(PLANETS[0].au)
   const span = Math.log(PLANETS[PLANETS.length - 1].au) - lo
 
-  const on = (r, angle) => [cx + r * Math.cos(angle), cy + r * Math.sin(angle) * SYSTEM_SQUASH]
-
   const planets = PLANETS.map((p) => {
     const t = (Math.log(p.au) - lo) / span
     const orbit = outer * (INNER_ORBIT + t * (1 - INNER_ORBIT))
-    const [px, py] = on(orbit, p.angle)
     const pr = PLANET_UNIT * Math.sqrt(p.size)
+    const period = EARTH_PERIOD * p.year
 
     const moons = p.moons.map((m) => {
       // Clear of the planet's own disc, and never smaller than the eye can resolve.
       const ring = Math.max(pr + 2.5, pr * m.d)
-      const [mx, my] = [
-        px + ring * Math.cos(m.a),
-        py + ring * Math.sin(m.a) * SYSTEM_SQUASH,
-      ]
       return {
-        ring: { rx: round(ring), ry: round(ring * SYSTEM_SQUASH) },
-        cx: round(mx),
-        cy: round(my),
+        ring: round(ring),
+        cx: round(ring * Math.cos(m.a)),
+        cy: round(ring * Math.sin(m.a)),
         r: round(Math.min(2.2, Math.max(0.9, pr * m.s))),
       }
     })
 
-    return { name: p.name, orbit: round(orbit), cx: round(px), cy: round(py), r: round(pr), moons }
+    return {
+      name: p.name,
+      orbit: round(orbit),
+      r: round(pr),
+      moons,
+      period: round(period),
+      // A negative delay starts the animation part-way through, which is how each planet keeps
+      // the position it used to be drawn at instead of every one of them starting due east.
+      delay: round(-(p.angle / (Math.PI * 2)) * period),
+      // The same starting angle in degrees, for the still version when motion is turned off.
+      tilt: round((p.angle * 180) / Math.PI),
+    }
   })
 
   return { cx: round(cx), cy: round(cy), sun: round(PLANET_UNIT * 2.6), planets }
 })
+
+/** Honour the OS setting: with reduced motion asked for, the system is drawn but does not run. */
+const reducedMotion = ref(false)
+let motionQuery = null
+function onMotionPreference(event) {
+  reducedMotion.value = event.matches
+}
+
+const orbiting = computed(() => !props.preview && !reducedMotion.value)
 
 let resizeTimer = 0
 function measure() {
@@ -392,6 +425,11 @@ function onResize() {
 }
 
 onMounted(() => {
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    reducedMotion.value = motionQuery.matches
+    motionQuery.addEventListener('change', onMotionPreference)
+  }
   if (props.preview) return // fixed nominal box; nothing to track
   measure()
   window.addEventListener('resize', onResize)
@@ -400,6 +438,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   clearTimeout(resizeTimer)
   window.removeEventListener('resize', onResize)
+  motionQuery?.removeEventListener('change', onMotionPreference)
 })
 </script>
 
@@ -475,49 +514,84 @@ onBeforeUnmount(() => {
       class="h-full w-full"
       :viewBox="`0 0 ${viewport.w} ${viewport.h}`"
       preserveAspectRatio="none">
-      <!-- The eight orbits first, so every body sits on top of its own path. -->
-      <ellipse
-        v-for="p in solarSystem.planets"
-        :key="`orbit-${p.name}`"
-        :cx="solarSystem.cx"
-        :cy="solarSystem.cy"
-        :rx="p.orbit"
-        :ry="round(p.orbit * SYSTEM_SQUASH)"
-        fill="none"
-        stroke="currentColor"
-        :stroke-opacity="ORBIT_ALPHA"
-        stroke-width="1"
-        vector-effect="non-scaling-stroke" />
+      <!--
+        One transform tilts the whole plane. Everything inside is drawn as circles, so a plain
+        rotation moves a planet along its orbit; the squash turns that circle into the ellipse
+        you see. Bodies undo the squash locally to stay round.
+      -->
+      <g :transform="`translate(${solarSystem.cx} ${solarSystem.cy}) scale(1 ${SYSTEM_SQUASH})`">
+        <circle
+          v-for="p in solarSystem.planets"
+          :key="`orbit-${p.name}`"
+          :r="p.orbit"
+          fill="none"
+          stroke="currentColor"
+          :stroke-opacity="ORBIT_ALPHA"
+          stroke-width="1"
+          vector-effect="non-scaling-stroke" />
+
+        <g v-for="p in solarSystem.planets" :key="p.name">
+          <!--
+            SMIL rather than a CSS animation: `type="rotate"` with a bare angle turns about
+            this group's own origin, which the parent transform has already put on the Sun. A
+            CSS `transform-origin` here resolves against the viewBox, not the local origin, and
+            would swing every planet around the page's top-left corner instead.
+          -->
+          <animateTransform
+            v-if="orbiting"
+            attributeName="transform"
+            type="rotate"
+            from="0"
+            to="360"
+            :dur="`${p.period}s`"
+            :begin="`${p.delay}s`"
+            repeatCount="indefinite" />
+          <g :transform="orbiting ? `translate(${p.orbit} 0)` : `rotate(${p.tilt}) translate(${p.orbit} 0)`">
+            <!--
+              And an equal, opposite rotation, because the orbit turns the whole local frame
+              with it. The bodies undo the plane's squash with a `scale(1 1/S)`, and that only
+              yields a circle in an unrotated frame — left to tumble, a planet at a quarter of
+              the way round comes out a 5.7:1 smear rather than a disc. Undoing the rotation
+              first also keeps each moon ring lying flat in the plane, the way it should.
+            -->
+            <g :transform="orbiting ? undefined : `rotate(${-p.tilt})`">
+              <animateTransform
+                v-if="orbiting"
+                attributeName="transform"
+                type="rotate"
+                from="0"
+                to="-360"
+                :dur="`${p.period}s`"
+                :begin="`${p.delay}s`"
+                repeatCount="indefinite" />
+              <circle
+                v-for="(m, j) in p.moons"
+                :key="`ring-${p.name}-${j}`"
+                :r="m.ring"
+                fill="none"
+                stroke="currentColor"
+                :stroke-opacity="MOON_ALPHA"
+                stroke-width="0.75"
+                vector-effect="non-scaling-stroke" />
+              <g :transform="`scale(1 ${1 / SYSTEM_SQUASH})`">
+                <circle :r="p.r" fill="currentColor" />
+              </g>
+              <g
+                v-for="(m, j) in p.moons"
+                :key="`moon-${p.name}-${j}`"
+                :transform="`translate(${m.cx} ${m.cy}) scale(1 ${1 / SYSTEM_SQUASH})`">
+                <circle :r="m.r" fill="currentColor" :fill-opacity="MOON_ALPHA" />
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
 
       <circle
         :cx="solarSystem.cx"
         :cy="solarSystem.cy"
         :r="solarSystem.sun"
         fill="currentColor" />
-
-      <template v-for="p in solarSystem.planets" :key="p.name">
-        <ellipse
-          v-for="(m, j) in p.moons"
-          :key="`ring-${p.name}-${j}`"
-          :cx="p.cx"
-          :cy="p.cy"
-          :rx="m.ring.rx"
-          :ry="m.ring.ry"
-          fill="none"
-          stroke="currentColor"
-          :stroke-opacity="MOON_ALPHA"
-          stroke-width="0.75"
-          vector-effect="non-scaling-stroke" />
-        <circle :cx="p.cx" :cy="p.cy" :r="p.r" fill="currentColor" />
-        <circle
-          v-for="(m, j) in p.moons"
-          :key="`moon-${p.name}-${j}`"
-          :cx="m.cx"
-          :cy="m.cy"
-          :r="m.r"
-          fill="currentColor"
-          :fill-opacity="MOON_ALPHA" />
-      </template>
     </svg>
     <svg
       v-else-if="pattern === 'flow'"
