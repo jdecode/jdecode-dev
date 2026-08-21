@@ -60,15 +60,28 @@ export function convexSquircle(x) {
  * opposite directions: a bright compressed rim with a counter-bend just inside it, which is
  * what makes a small control read as a groove of glass rather than a flat tinted pill.
  */
-export function lipBezel(x, { crest = 0.42, floor = 0.12 } = {}) {
+export function lipBezel(x, { crest = 0.22, floor = 0.1 } = {}) {
   if (x <= crest) return convexSquircle(x / crest)
 
-  // Raised cosine for the valley, not a mirrored squircle. The squircle leaves the crest
-  // vertically, which meets the convex side's flat top as a cusp — and a cusp is one sample
-  // of enormous slope that sets `maxDisplacement` for the entire map and scales everything
-  // else down around it. This arrives and leaves flat, so the two halves meet smoothly.
-  const t = (x - crest) / (1 - crest)
-  return floor + ((1 - floor) * (1 + Math.cos(Math.PI * t))) / 2
+  /*
+   * The valley is a parabola in the radius, and that is the whole point of the control: a
+   * refracted ray is steered by the surface *slope*, and a parabola's slope is proportional
+   * to the distance from the centre. Displacement proportional to radius is the definition of
+   * a uniform scale — so the interior reads as one evenly zoomed-out copy of the backdrop,
+   * which is what puts a margin of background between the shrunken track and the lens rim.
+   *
+   * A raised cosine here (the obvious smooth choice, and what this was) has zero slope at both
+   * ends, which pins the displacement peak in the middle of the valley and leaves the outer
+   * half magnifying instead — the lens then fills with track colour and shows no gap at all.
+   *
+   * The crest sits far out at 0.22 so the convex roll is a narrow rim rather than half the
+   * lens. Slope is discontinuous where the two meet; that reads as the ring between the
+   * compressed rim and the zoomed-out interior, not as an artefact — unlike a true cusp,
+   * which would be a single sample of enormous slope setting `maxDisplacement` for the whole
+   * map and scaling everything else down around it.
+   */
+  const u = (x - crest) / (1 - crest)
+  return floor + (1 - floor) * (1 - u) * (1 - u)
 }
 
 /** Named profiles, so a component can ask for one by string. */

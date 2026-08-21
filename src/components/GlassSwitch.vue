@@ -76,7 +76,7 @@ defineEmits(['update:modelValue'])
         :bezel="11"
         :thickness="7"
         :refractive-index="RIM_IOR"
-        :blur="0"
+        :blur="0.2"
         :saturate="1.05"
         bezel-profile="lip"
         class="switch-knob absolute -left-[3px] -top-[3px] h-[22px] w-[33px] rounded-full
