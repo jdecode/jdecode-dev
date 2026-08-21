@@ -14,6 +14,8 @@ import { useTheme } from '@/composables/useTheme'
 import { PATTERNS, presetFor } from '@/composables/usePattern'
 import { PATTERN_MOTION, PATTERN_PIVOT } from '@/backdrop.config'
 import { useBackdrop } from '@/composables/useBackdrop'
+import { PLANETS, orbitFraction, orbitPeriod, bodyScale } from '@/composables/solarSystem'
+import SolarSystem3D from './three/SolarSystem3D.vue'
 
 const props = defineProps({
   pattern: {
@@ -286,73 +288,10 @@ const SUN = { x: 0.5, y: 0.52 } // as a fraction of the viewport
 const SYSTEM_SQUASH = 0.42 // vertical scale: the plane seen at a shallow angle
 const INNER_ORBIT = 0.13 // Mercury's orbit, as a fraction of Neptune's
 const PLANET_UNIT = 3 // px per √(Earth radius)
-/**
- * One Earth year, in seconds. Every other planet is scaled off it by its real period, so the
- * ratios stay true even though the clock does not: Mercury laps in 3.6 minutes, Jupiter takes
- * three hours, and Neptune's 41-hour circuit is effectively a still frame — which is honest,
- * since that is exactly how it looks from here.
- */
-const EARTH_PERIOD = 900
-
 const ORBIT_ALPHA = 0.55
 /* Moons and their orbits sit at half the fade of the planet orbits — they are a pixel or two
    across, and at the orbits' own weight they would simply disappear. */
 const MOON_ALPHA = Math.min(1, ORBIT_ALPHA * 1.5)
-
-/** au = orbital radius, size = equatorial radius in Earths, angle = where it sits today (rad).
-    Moons: d = orbit radius in planet-radii, s = radius as a fraction of the planet. */
-const PLANETS = [
-  { name: 'Mercury', au: 0.39, size: 0.383, year: 0.2408, angle: 0.62, moons: [] },
-  { name: 'Venus', au: 0.72, size: 0.949, year: 0.6152, angle: 2.44, moons: [] },
-  { name: 'Earth', au: 1.0, size: 1.0, year: 1, angle: 4.12, moons: [{ d: 2.7, s: 0.27, a: 0.9 }] },
-  {
-    name: 'Mars',
-    au: 1.52,
-    size: 0.532,
-    year: 1.8808,
-    angle: 5.58,
-    moons: [
-      { d: 2.5, s: 0.2, a: 2.1 },
-      { d: 3.6, s: 0.16, a: 4.7 },
-    ],
-  },
-  {
-    name: 'Jupiter',
-    au: 5.2,
-    size: 11.21,
-    year: 11.862,
-    angle: 1.15,
-    moons: [
-      { d: 1.55, s: 0.11, a: 0.4 },
-      { d: 1.95, s: 0.1, a: 2.6 },
-      { d: 2.45, s: 0.15, a: 3.9 },
-      { d: 3.0, s: 0.14, a: 5.5 },
-    ],
-  },
-  {
-    name: 'Saturn',
-    au: 9.58,
-    size: 9.45,
-    year: 29.457,
-    angle: 3.32,
-    moons: [
-      { d: 1.75, s: 0.14, a: 1.4 },
-      { d: 2.5, s: 0.09, a: 4.3 },
-    ],
-  },
-  {
-    name: 'Uranus',
-    au: 19.2,
-    size: 4.01,
-    year: 84.02,
-    angle: 5.02,
-    moons: [
-      { d: 2.0, s: 0.12, a: 0.2 },
-      { d: 2.9, s: 0.1, a: 3.4 },
-    ],
-  },
-  { name: 'Neptune', au: 30.1, size: 3.88, year: 164.79, angle: 0.22, moons: [{ d: 2.4, s: 0.17, a: 2.2 }] },
-]
 
 /**
  * Geometry is built as *circles*, and the whole plane is squashed once by the group transform
@@ -369,14 +308,11 @@ const solarSystem = computed(() => {
   // Neptune's orbit, sized to the tighter of the two axes so the system always fits.
   const outer = Math.min(0.46 * w, (0.46 * h) / SYSTEM_SQUASH)
 
-  const lo = Math.log(PLANETS[0].au)
-  const span = Math.log(PLANETS[PLANETS.length - 1].au) - lo
-
   const planets = PLANETS.map((p) => {
-    const t = (Math.log(p.au) - lo) / span
+    const t = orbitFraction(p.au)
     const orbit = outer * (INNER_ORBIT + t * (1 - INNER_ORBIT))
-    const pr = PLANET_UNIT * Math.sqrt(p.size)
-    const period = EARTH_PERIOD * p.year
+    const pr = PLANET_UNIT * bodyScale(p.size)
+    const period = orbitPeriod(p.year)
 
     const moons = p.moons.map((m) => {
       // Clear of the planet's own disc, and never smaller than the eye can resolve.
@@ -509,6 +445,10 @@ onBeforeUnmount(() => {
           :stroke-width="band.width" />
       </g>
     </svg>
+    <!-- Real geometry rather than a drawing: the tilt is the camera, so nothing has to be
+         un-squashed and a planet is a sphere from every angle. -->
+    <SolarSystem3D v-else-if="pattern === '3d-solar-system'" :preview="preview" />
+
     <svg
       v-else-if="pattern === 'solar-system'"
       class="h-full w-full"

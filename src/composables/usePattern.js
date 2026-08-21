@@ -28,6 +28,12 @@ export const PATTERNS = [
     opacity: { light: 0.3, dark: 0.2 },
   },
   {
+    id: '3d-solar-system',
+    label: '3D Solar System',
+    hint: 'The same system, as real geometry',
+    opacity: { light: 0.32, dark: 0.24 },
+  },
+  {
     id: 'flow',
     label: 'Flow',
     hint: 'Strata sweeping across, never crossing',
