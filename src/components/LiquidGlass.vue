@@ -1,10 +1,11 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import {
   BEZEL_PROFILES,
   buildDisplacementMap,
   supportsBackdropSvgFilter,
 } from '@/composables/liquidGlass'
+import { useBackdrop } from '@/composables/useBackdrop'
 
 /**
  * A panel that refracts whatever is behind it.
@@ -37,6 +38,17 @@ const props = defineProps({
     default: 'convex',
     validator: (v) => v in BEZEL_PROFILES,
   },
+  /**
+   * Whether the thing this panel refracts is the *page* backdrop.
+   *
+   * True for every panel sitting in the page flow, and it lets them switch the filter off
+   * entirely when that backdrop is a flat colour — where refraction can produce nothing but
+   * still costs a re-sample of everything behind, every frame the page scrolls.
+   *
+   * The switch lens sets this false: what it bends is its own coloured track, which is there
+   * whatever the page is wearing.
+   */
+  pageBackdrop: { type: Boolean, default: true },
   /* Just enough frost to soften the backdrop. Kept low on purpose: much past this and the
      1px grid smears into flat wash, leaving the refraction no detail to bend. */
   blur: { type: Number, default: 1.2 },
@@ -53,6 +65,11 @@ const map = shallowRef(null)
 /** Chromium-only today; everywhere else this stays false and the CSS fallback takes over. */
 const supported = supportsBackdropSvgFilter()
 
+const { backdropIsPlain } = useBackdrop()
+
+/** Nothing behind worth bending, so the panel does no filtering at all. */
+const idle = computed(() => props.pageBackdrop && backdropIsPlain.value)
+
 /** Padding around the filter region so the rim can sample backdrop from outside the panel. */
 const margin = ref(0)
 
@@ -63,7 +80,7 @@ function rebuild() {
   clearTimeout(timer)
   timer = setTimeout(() => {
     const { w, h } = size.value
-    if (!supported || w < 2 * props.radius || h < 2 * props.radius) return
+    if (idle.value || !supported || w < 2 * props.radius || h < 2 * props.radius) return
 
     map.value = buildDisplacementMap({
       width: w,
@@ -103,6 +120,7 @@ watch(
     () => props.thickness,
     () => props.refractiveIndex,
     () => props.bezelProfile,
+    idle,
   ],
   rebuild
 )
@@ -112,8 +130,12 @@ watch(
   <div
     ref="host"
     :class="{ 'no-liquid-glass': !supported }"
-    :style="map ? { backdropFilter: `blur(${blur}px) saturate(${saturate}) url(#${filterId})`, WebkitBackdropFilter: `blur(${blur}px) saturate(${saturate})` } : null">
-    <svg v-if="map" class="pointer-events-none absolute h-0 w-0 overflow-hidden" aria-hidden="true" focusable="false">
+    :style="idle
+      ? { backdropFilter: 'none', WebkitBackdropFilter: 'none' }
+      : map
+        ? { backdropFilter: `blur(${blur}px) saturate(${saturate}) url(#${filterId})`, WebkitBackdropFilter: `blur(${blur}px) saturate(${saturate})` }
+        : null">
+    <svg v-if="map && !idle" class="pointer-events-none absolute h-0 w-0 overflow-hidden" aria-hidden="true" focusable="false">
       <filter
         :id="filterId"
         color-interpolation-filters="sRGB"

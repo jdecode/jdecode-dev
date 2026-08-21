@@ -79,6 +79,7 @@ defineEmits(['update:modelValue'])
         :blur="0.2"
         :saturate="1.05"
         bezel-profile="lip"
+        :page-backdrop="false"
         class="switch-knob absolute -left-[3px] -top-[3px] h-[22px] w-[33px] rounded-full
                transition-transform duration-300 ease-out"
         :class="modelValue ? 'translate-x-[17px]' : 'translate-x-0'" />

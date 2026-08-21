@@ -14,9 +14,12 @@ import PatternPicker from './components/PatternPicker.vue'
 import ImmersiveBackground from './components/three/ImmersiveBackground.vue'
 import { usePattern } from './composables/usePattern'
 import { useBackdrop } from './composables/useBackdrop'
+import { useSmoothAnchors } from './composables/useSmoothAnchors'
 
 const { pattern } = usePattern()
 const { floatingField } = useBackdrop()
+
+useSmoothAnchors()
 </script>
 
 <template>
