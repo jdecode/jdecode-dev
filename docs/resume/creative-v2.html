@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jagdeep Singh Kalsi | Terminal Profile</title>
+    <meta name="color-scheme" content="light dark">
+    <script>
+/* jd-theme v1 — shared contract across jdecode.dev + every résumé page.
+   No stored preference means follow the device; a toggle persists the choice
+   and syncs it live to any other tab open on this origin. */
+(function () {
+  var KEY = 'jd-theme',
+      root = document.documentElement,
+      mq = window.matchMedia('(prefers-color-scheme: dark)'),
+      subs = [];
+  function stored() {
+    try {
+      var v = localStorage.getItem(KEY);
+      return v === 'light' || v === 'dark' ? v : null;
+    } catch (e) { return null; }
+  }
+  function resolve() { return stored() || (mq.matches ? 'dark' : 'light'); }
+  function paint(t) {
+    root.setAttribute('data-theme', t);
+    root.classList.toggle('dark', t === 'dark');
+    root.style.colorScheme = t;
+  }
+  function apply() {
+    var t = resolve();
+    paint(t);
+    for (var i = 0; i < subs.length; i++) subs[i](t);
+  }
+  window.jdTheme = {
+    get: resolve,
+    set: function (t) { try { localStorage.setItem(KEY, t); } catch (e) {} apply(); },
+    toggle: function () { this.set(resolve() === 'dark' ? 'light' : 'dark'); },
+    subscribe: function (fn) { subs.push(fn); fn(resolve()); }
+  };
+  mq.addEventListener('change', function () { if (!stored()) apply(); });
+  window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) apply(); });
+  paint(resolve());
+})();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        /* Stock Tailwind keys the markup still uses. theme.extend.colors
+                           DEEP-MERGES with the built-in scales, so every shade that appears
+                           in the markup has to be declared here or it silently keeps its
+                           stock (un-themeable) value. */
+                        white: 'rgb(var(--c-surface) / <alpha-value>)',
+                        black: 'rgb(var(--c-black) / <alpha-value>)',
+                        gray: {
+                            100: 'rgb(var(--c-gray-100) / <alpha-value>)',
+                            400: 'rgb(var(--c-gray-400) / <alpha-value>)',
+                            800: 'rgb(var(--c-gray-800) / <alpha-value>)',
+                        },
+                        /* Page chrome — these FLIP between themes. */
+                        paper: 'rgb(var(--c-paper) / <alpha-value>)',
+                        surface: 'rgb(var(--c-surface) / <alpha-value>)',
+                        ink: 'rgb(var(--c-ink) / <alpha-value>)',
+                        /* Ink that sits ON an accent block. The accent fills keep their
+                           identity in both themes, so this pair must NOT flip. */
+                        hard: 'rgb(var(--c-hard) / <alpha-value>)',
+                        lite: 'rgb(var(--c-lite) / <alpha-value>)',
+                        /* The deliberately contrast-inverted "commit history" card. Flips
+                           with the theme so it stays distinct from the page in BOTH modes. */
+                        inv: {
+                            DEFAULT: 'rgb(var(--c-inv) / <alpha-value>)',
+                            ink: 'rgb(var(--c-inv-ink) / <alpha-value>)',
+                        },
+                        retro: {
+                            bg: 'rgb(var(--c-paper) / <alpha-value>)',
+                            border: 'rgb(var(--c-ink) / <alpha-value>)',
+                            primary: 'rgb(var(--c-coral) / <alpha-value>)',
+                            secondary: 'rgb(var(--c-teal) / <alpha-value>)',
+                            accent: 'rgb(var(--c-amber) / <alpha-value>)',
+                            /* amber used as TEXT, inside the inverted card — needs far more
+                               depth when that card is light. */
+                            'accent-ink': 'rgb(var(--c-amber-ink) / <alpha-value>)',
+                            blue: 'rgb(var(--c-blue) / <alpha-value>)'
+                        }
+                    },
+                    boxShadow: {
+                        /* The defining hard offset shadow. --c-shadow is DARK on the light
+                           canvas and LIGHT on the dark one, otherwise it vanishes. */
+                        'neobrutalism': '6px 6px 0px 0px rgb(var(--c-shadow))',
+                        'neobrutalism-sm': '4px 4px 0px 0px rgb(var(--c-shadow))',
+                        /* For chips sitting on an always-amber field: stays dark in both. */
+                        'neo-fixed': '4px 4px 0px 0px rgb(var(--c-accent-ink))',
+                        /* For chips sitting on the INVERTED card, whose fill flips. Keyed to
+                           --c-inv-shadow so it never lands cream-on-cream in dark mode. */
+                        'neo-inv': '4px 4px 0px 0px rgb(var(--c-inv-shadow))',
+                    },
+                    fontFamily: {
+                        mono: ['"Space Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+                        sans: ['"Space Grotesk"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* ── Theme variables ─────────────────────────────────────────────────
+           Space-separated RGB channels so Tailwind can wrap them with an alpha
+           modifier. Four blocks, in contract order: :root is LIGHT (and the
+           no-JS default), the media query is the no-JS dark fallback, and the
+           two [data-theme] blocks — each defining EVERY variable — beat it. */
+        :root {
+            /* LIGHT — the original neobrutalist palette. */
+            --c-paper: 253 251 247;      /* warm off-white canvas   #fdfbf7 */
+            --c-surface: 255 255 255;    /* card fill               #ffffff */
+            --c-ink: 17 24 39;           /* text + 3px hard borders #111827 */
+            --c-black: 0 0 0;            /* Tailwind `black` — pure #000, as shipped */
+            --c-shadow: 17 24 39;        /* hard offset shadow      #111827 */
+            --c-dot: 209 213 219;        /* dotted grid overlay     #d1d5db */
+            --c-hard: 0 0 0;          /* dark ink ON accent blocks */
+            --c-accent-ink: 17 24 39;    /* body ink on fixed-accent surfaces (#111827) */
+            --c-lite: 255 255 255;       /* light ink ON accent blocks */
+            --c-inv: 0 0 0;           /* inverted card fill */
+            --c-inv-ink: 255 255 255;    /* inverted card ink */
+            /* Hard shadow for chips sitting ON the inverted card. Light keeps the
+               #111827 the page shipped with, which against the #000 card is an almost
+               invisible ghost — that is how it looked. In dark it becomes the card's
+               dark ink, so the shadow is a real hard edge rather than cream-on-cream. */
+            --c-inv-shadow: 17 24 39;
+            --c-coral: 255 90 95;        /* #ff5a5f — as shipped */
+            --c-coral-deep: 255 90 95;        /* #ff5a5f — as shipped */
+            --c-teal: 0 166 153;        /* #00a699 — as shipped */
+            --c-teal-deep: 0 166 153;        /* #00a699 — as shipped */
+            --c-amber: 255 180 0;        /* #ffb400 */
+            /* Amber as TEXT on the inverted card. Light: the card is dark, so the
+               bright amber works as-is. Dark: the card is cream, so this darkens to
+               a hue-matched deep amber (hsl 42° — same hue as --c-amber, not a brown). */
+            --c-amber-ink: 255 180 0;
+            --c-blue: 59 130 246;        /* #3b82f6 — as shipped */
+            --c-gray-100: 243 244 246;
+            --c-gray-400: 156 163 175;
+            --c-gray-800: 31 41 55;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                /* DARK — no-JS fallback for dark devices. */
+                --c-paper: 20 18 14;
+                --c-surface: 29 26 21;
+                --c-ink: 246 241 230;
+                --c-black: 246 241 230;
+                --c-shadow: 230 223 208;
+                --c-dot: 59 53 43;
+                --c-hard: 17 24 39;
+                --c-accent-ink: 17 24 39;
+                --c-lite: 255 255 255;
+                --c-inv: 246 241 230;
+                --c-inv-ink: 20 18 14;
+                --c-inv-shadow: 20 18 14;
+                --c-coral: 240 85 89;
+                --c-coral-deep: 199 70 74;
+                --c-teal: 0 156 144;
+                --c-teal-deep: 0 129 119;
+                --c-amber: 255 180 0;
+                --c-amber-ink: 153 107 0;
+                --c-blue: 37 99 235;
+                --c-gray-100: 38 33 25;
+                --c-gray-400: 107 97 82;
+                --c-gray-800: 221 214 200;
+            }
+        }
+        :root[data-theme="light"] {
+            --c-paper: 253 251 247;
+            --c-surface: 255 255 255;
+            --c-ink: 17 24 39;
+            --c-black: 0 0 0;
+            --c-shadow: 17 24 39;
+            --c-dot: 209 213 219;
+            --c-hard: 0 0 0;
+            --c-accent-ink: 17 24 39;
+            --c-lite: 255 255 255;
+            --c-inv: 0 0 0;
+            --c-inv-ink: 255 255 255;
+            --c-inv-shadow: 17 24 39;
+            --c-coral: 255 90 95;
+            --c-coral-deep: 255 90 95;
+            --c-teal: 0 166 153;
+            --c-teal-deep: 0 166 153;
+            --c-amber: 255 180 0;
+            --c-amber-ink: 255 180 0;
+            --c-blue: 59 130 246;
+            --c-gray-100: 243 244 246;
+            --c-gray-400: 156 163 175;
+            --c-gray-800: 31 41 55;
+        }
+        :root[data-theme="dark"] {
+            --c-paper: 20 18 14;
+            --c-surface: 29 26 21;
+            --c-ink: 246 241 230;
+            --c-black: 246 241 230;
+            --c-shadow: 230 223 208;
+            --c-dot: 59 53 43;
+            --c-hard: 17 24 39;
+            --c-accent-ink: 17 24 39;
+            --c-lite: 255 255 255;
+            --c-inv: 246 241 230;
+            --c-inv-ink: 20 18 14;
+            --c-inv-shadow: 20 18 14;
+            --c-coral: 240 85 89;
+            --c-coral-deep: 199 70 74;
+            --c-teal: 0 156 144;
+            --c-teal-deep: 0 129 119;
+            --c-amber: 255 180 0;
+            --c-amber-ink: 153 107 0;
+            --c-blue: 37 99 235;
+            --c-gray-100: 38 33 25;
+            --c-gray-400: 107 97 82;
+            --c-gray-800: 221 214 200;
+        }
+
+        body {
+            background-color: rgb(var(--c-paper));
+            background-image: radial-gradient(rgb(var(--c-dot)) 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: rgb(var(--c-ink));
+        }
+        .neo-card {
+            background-color: rgb(var(--c-surface));
+            border: 3px solid rgb(var(--c-ink));
+            border-radius: 0px;
+            box-shadow: 6px 6px 0px 0px rgb(var(--c-shadow));
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .neo-card:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 4px 4px 0px 0px rgb(var(--c-shadow));
+        }
+        .neo-tag {
+            border: 2px solid rgb(var(--c-ink));
+            padding: 2px 8px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            box-shadow: 2px 2px 0px 0px rgb(var(--c-shadow));
+            background-color: rgb(var(--c-surface));
+        }
+        /* Tag fills carry 12px bold light text, which needs 4.5:1 — hence the
+           deeper coral/teal here than the large accent blocks use. */
+        .neo-tag-primary { background-color: rgb(var(--c-coral-deep)); color: rgb(var(--c-lite)); }
+        .neo-tag-secondary { background-color: rgb(var(--c-teal-deep)); color: rgb(var(--c-lite)); }
+        .neo-tag-accent { background-color: rgb(var(--c-amber)); color: rgb(var(--c-accent-ink)); }
+        .neo-tag-blue { background-color: rgb(var(--c-blue)); color: rgb(var(--c-lite)); }
+
+        .marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            border-top: 3px solid rgb(var(--c-ink));
+            border-bottom: 3px solid rgb(var(--c-ink));
+            background-color: rgb(var(--c-amber));
+            padding: 8px 0;
+        }
+        /* Amber stays amber in both themes, so its text must not follow --c-ink. */
+        .marquee-content { color: rgb(var(--c-accent-ink)); }
+
+        /* Theme toggle — a neo-tag with a hard shadow, so it reads as native. */
+        .neo-toggle {
+            position: fixed;
+            right: 1rem;
+            bottom: 1rem;
+            z-index: 50;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 12px;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            color: rgb(var(--c-ink));
+            border: 3px solid rgb(var(--c-ink));
+            box-shadow: 4px 4px 0px 0px rgb(var(--c-shadow));
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .neo-toggle:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0px 0px rgb(var(--c-shadow)); }
+        .neo-toggle:active { transform: translate(4px, 4px); box-shadow: 0px 0px 0px 0px rgb(var(--c-shadow)); }
+        .neo-toggle:focus-visible { outline: 3px solid rgb(var(--c-blue)); outline-offset: 3px; }
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 25s linear infinite;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+    </style>
+</head>
+<body class="font-sans min-h-screen py-10 px-4 md:px-10">
+
+<div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="neo-card bg-retro-accent text-accent-ink mb-10 p-6 md:p-10 relative overflow-hidden">
+        <div class="absolute top-0 right-0 p-4 font-mono font-bold text-6xl text-hard/10 select-none hidden md:block">EST. 2008</div>
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 relative z-10">
+            <div>
+                <div class="inline-block border-2 border-hard bg-hard text-lite px-3 py-1 font-mono text-sm font-bold mb-4 uppercase shadow-neo-fixed">
+                    SYS.STATUS: ONLINE // 20+ YRS UPTIME
+                </div>
+                <h1 class="text-5xl md:text-7xl font-bold uppercase tracking-tighter mb-2" style="line-height: 0.9;">
+                    Jagdeep S. <br/> Kalsi
+                </h1>
+                <h2 class="text-xl md:text-3xl font-mono font-bold mt-4 bg-lite border-2 border-hard inline-block px-3 py-1 shadow-neo-fixed">
+                    > SOLUTION_ARCHITECT
+                </h2>
+            </div>
+            <div class="text-right border-l-4 border-hard pl-4 bg-lite/50 p-4">
+                <p class="font-mono font-bold text-lg border-b border-hard pb-1 mb-1">EXP: 2008 - PRESENT</p>
+                <p class="font-mono text-sm font-semibold">THE LIGHTNING GROUP (2018+)</p>
+                <p class="font-mono text-sm">TRANTOR INC (2015-2017)</p>
+                <p class="font-mono text-sm">SYMPON / NETSOLUTIONS (2011-2015)</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tech Marquee -->
+    <div class="marquee mb-10">
+        <div class="marquee-content font-mono text-lg tracking-wider">
+            <span>
+                PHP 8.4 • LARAVEL CLOUD • GCP PUB/SUB • CLOUD BUILD • SECRET MANAGER • DOCKER • GEMINI 3 PRO • PRISM • POSTMAN CLI • VUE • TAILWIND • 
+                PHP 8.4 • LARAVEL CLOUD • GCP PUB/SUB • CLOUD BUILD • SECRET MANAGER • DOCKER • GEMINI 3 PRO • PRISM • POSTMAN CLI • VUE • TAILWIND • 
+            </span>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-10">
+        
+        <!-- Left Sidebar -->
+        <div class="lg:col-span-4 space-y-8">
+            <div class="neo-card p-6 bg-white">
+                <h3 class="text-2xl font-bold uppercase tracking-tight border-b-4 border-black pb-2 mb-4">Core Infrastructure</h3>
+                <div class="space-y-5 font-mono text-sm">
+                    <div>
+                        <div class="font-bold mb-2">ARCH_&_CLOUD</div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="neo-tag neo-tag-secondary">GCP</span>
+                            <span class="neo-tag">Cloud Run</span>
+                            <span class="neo-tag">Pub/Sub</span>
+                            <span class="neo-tag">Docker</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="font-bold mb-2">BACKEND_ENG</div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="neo-tag neo-tag-primary">PHP / Laravel</span>
+                            <span class="neo-tag">PostgreSQL</span>
+                            <span class="neo-tag">Pest PHP</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="font-bold mb-2">DEVOPS_&_AI</div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="neo-tag neo-tag-blue">GitHub Actions</span>
+                            <span class="neo-tag">Claude/Copilot</span>
+                            <span class="neo-tag">Prism AI</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GitHub Stats -->
+            <div class="neo-card p-6 bg-inv text-inv-ink border-inv-ink">
+                <h3 class="text-xl font-bold uppercase mb-4 text-hard border-2 border-hard bg-retro-accent inline-block px-2 py-1 shadow-neo-inv">Commit History (2021-2026)</h3>
+                <div class="font-mono mb-4 text-3xl font-bold text-retro-accent-ink border-b border-inv-ink/30 pb-2">7,326 COMMITS</div>
+                <ul class="space-y-2 font-mono text-sm">
+                    <li class="flex justify-between border-b border-inv-ink/20 pb-1"><span>Reliability</span> <span class="font-bold">21.3%</span></li>
+                    <li class="flex justify-between border-b border-inv-ink/20 pb-1"><span>DevOps</span> <span class="font-bold">19.5%</span></li>
+                    <li class="flex justify-between border-b border-inv-ink/20 pb-1"><span>Backend / Arch</span> <span class="font-bold">19.2%</span></li>
+                    <li class="flex justify-between pb-1"><span>Frontend</span> <span class="font-bold">15.1%</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="lg:col-span-8 space-y-8">
+            <h3 class="text-3xl font-bold uppercase tracking-tight border-b-4 border-black pb-2">Production Builds & Roles</h3>
+
+            <!-- Major Platform Build 1 -->
+            <div class="neo-card p-0 flex flex-col md:flex-row overflow-hidden border-b-8 border-r-8 border-retro-primary">
+                <div class="bg-retro-primary text-lite p-6 md:w-1/3 flex flex-col border-b-3 md:border-b-0 md:border-r-3 border-hard">
+                    <h4 class="text-xl font-bold uppercase mb-2">Platform Arch</h4>
+                    <p class="font-mono text-sm font-bold bg-hard px-2 py-1 inline-block text-lite self-start">Product Data Enrichment</p>
+                    <div class="mt-auto font-mono text-xs pt-4 border-t border-hard/20 text-hard font-bold">
+                        Laravel 12 • Gemini 2.5 • Prism • GCP
+                    </div>
+                </div>
+                <div class="p-6 md:w-2/3 bg-white">
+                    <p class="font-sans font-semibold mb-3 leading-relaxed">
+                        Architected an end-to-end multi-database platform ingesting EANs, fetching SP-API data, and applying LLM AI validation pipelines for taxonomy categorization.
+                    </p>
+                    <ul class="font-mono text-xs space-y-2 text-gray-800 bg-gray-100 p-3 border-2 border-dashed border-gray-400">
+                        <li>> Dockerized GCP pipeline with partitioned Horizon queues</li>
+                        <li>> Multi-source data unification (SP-API, UPC, Barcode)</li>
+                        <li>> Built complex front-end via Livewire 3 + Flux UI</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Major Platform Build 2 -->
+            <div class="neo-card p-0 flex flex-col md:flex-row overflow-hidden border-b-8 border-r-8 border-retro-secondary">
+                <div class="bg-retro-secondary text-lite p-6 md:w-1/3 flex flex-col border-b-3 md:border-b-0 md:border-r-3 border-hard">
+                    <h4 class="text-xl font-bold uppercase mb-2">Release Lead</h4>
+                    <p class="font-mono text-sm font-bold bg-hard px-2 py-1 inline-block text-lite self-start">Core Marketplace Monolith</p>
+                    <div class="mt-auto font-mono text-xs pt-4 border-t border-hard/20 text-hard font-bold">
+                        Azure→GCP • CI/CD • Cypress • Horizon
+                    </div>
+                </div>
+                <div class="p-6 md:w-2/3 bg-white">
+                    <p class="font-sans font-semibold mb-3 leading-relaxed">
+                        De-facto integration owner for a ~9,000-commit multi-team platform processing active order ingestions across 10+ major retailers (TikTok, Mirakl, Shopify).
+                    </p>
+                    <ul class="font-mono text-xs space-y-2 text-gray-800 bg-gray-100 p-3 border-2 border-dashed border-gray-400">
+                        <li>> Led Azure to GCP migration & full containerization</li>
+                        <li>> Introduced Cypress E2E automated testing in CI pipelines</li>
+                        <li>> Extracted Inventory subsystem into standalone GCP service</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Ecosystems Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+                <div class="neo-card p-5 bg-white">
+                    <h4 class="font-bold uppercase text-lg border-b-2 border-black mb-2">Personal Ecosystems</h4>
+                    <ul class="font-mono text-xs space-y-2">
+                        <li><span class="font-bold">> Altron:</span> Central SaaS dashboard with AI</li>
+                        <li><span class="font-bold">> Diatrack:</span> Specialized diabetes diet tracker</li>
+                        <li><span class="font-bold">> Watcher:</span> API-supported URL uptime checker</li>
+                        <li><span class="font-bold">> Scheduler:</span> Custom code-only meeting app</li>
+                    </ul>
+                </div>
+                <div class="neo-card p-5 bg-retro-blue text-lite border-lite">
+                    <h4 class="font-bold uppercase text-lg border-b-2 border-lite mb-2">Community & InfoSec</h4>
+                    <p class="font-mono text-xs mb-2 leading-relaxed">
+                        Active contributor to Chandigarh OWASP & NULL chapters. Advocate for secure-by-design architectures.
+                    </p>
+                    <p class="font-mono text-xs leading-relaxed bg-hard/20 p-2 border border-lite/30">
+                        > Conducted secure development training for the Central Tibet Administration (CTA).
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<button type="button" data-theme-toggle aria-pressed="false"
+        aria-label="Switch between light and dark theme"
+        class="neo-tag neo-toggle font-mono">
+    <span aria-hidden="true" data-theme-icon>■</span>
+    <span data-theme-label>Dark</span>
+</button>
+
+<script>
+  (function () {
+    var btn = document.querySelector('[data-theme-toggle]');
+    if (!btn) return;
+    btn.addEventListener('click', function () { window.jdTheme.toggle(); });
+    window.jdTheme.subscribe(function (t) {
+      btn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
+      /* Advertise what clicking does NEXT, not the current state. */
+      btn.querySelector('[data-theme-icon]').textContent = t === 'dark' ? '□' : '■';
+      btn.querySelector('[data-theme-label]').textContent = t === 'dark' ? 'Light' : 'Dark';
+    });
+  })();
+</script>
+
+</body>
+</html>
