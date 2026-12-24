@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Solar System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #000; }
+        #canvas-container { width: 100vw; height: 100vh; display: block; }
+        #ui-layer { pointer-events: none; }
+        #ui-layer > * { pointer-events: auto; }
+        /* lil-gui defaults to position absolute top right, let's just make sure it stays on top */
+        .lil-gui { z-index: 50; }
+    </style>
+    
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+            "lil-gui": "https://unpkg.com/lil-gui@0.19.1/dist/lil-gui.esm.js"
+        }
+    }
+    </script>
+</head>
+<body class="text-white font-sans">
+    <div id="canvas-container"></div>
+    
+    <div id="ui-layer" class="absolute inset-0 flex flex-col justify-between p-6">
+        <div class="bg-black/50 backdrop-blur-md border border-white/20 p-4 rounded-xl w-max shadow-lg shadow-black/50">
+            <h1 class="text-3xl font-bold text-orange-600">Solar System Explorer</h1>
+            <p class="text-gray-300 text-sm mt-1">Interactive 3D Simulation</p>
+        </div>
+        <div class="bg-black/50 backdrop-blur-md border border-white/20 p-4 rounded-xl w-max shadow-lg shadow-black/50 text-sm">
+            <p><span class="font-bold text-blue-300">Left Click:</span> Rotate</p>
+            <p><span class="font-bold text-blue-300">Right Click:</span> Pan</p>
+            <p><span class="font-bold text-blue-300">Scroll:</span> Zoom</p>
+        </div>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import GUI from 'lil-gui';
+
+        // 1. Scene Setup
+        const scene = new THREE.Scene();
+        
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 50, 90);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+
+        // 2. Lighting
+        // Ambient light set to 0 so the exact center of the dark side is strictly pitch-black.
+        const ambientLight = new THREE.AmbientLight(0x000000, 0);
+        scene.add(ambientLight);
+
+        // Central core sun light
+        const sunLight = new THREE.PointLight(0xffffff, 1.5, 0, 0);
+        scene.add(sunLight);
+
+        // Volumetric Sun approximation: placing 6 dim point lights in a sphere around the sun.
+        // Because these lights are physically offset from the center, they "peek" over the horizon
+        // of the planets, casting a gentle light into the dark side that smoothly gradients down
+        // to 0% at the exact center of the dark side.
+        const lightSpread = 10; 
+        const peripheralIntensity = 0.35; 
+        
+        const lightPositions = [
+            new THREE.Vector3(lightSpread, 0, 0),
+            new THREE.Vector3(-lightSpread, 0, 0),
+            new THREE.Vector3(0, lightSpread, 0),
+            new THREE.Vector3(0, -lightSpread, 0),
+            new THREE.Vector3(0, 0, lightSpread),
+            new THREE.Vector3(0, 0, -lightSpread)
+        ];
+
+        lightPositions.forEach(pos => {
+            const pLight = new THREE.PointLight(0xffffff, peripheralIntensity, 0, 0);
+            pLight.position.copy(pos);
+            scene.add(pLight);
+        });
+
+        // 3. Configuration Object
+        const TEX_BASE = 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/';
+
+        const PLANETS_CONFIG = {
+            Mercury: { size: 0.6, distance: 10, speed: 0.0434645, texture: TEX_BASE + 'mercurymap.jpg' },
+            Venus: { size: 1.2, distance: 15, speed: 0.0170023, texture: TEX_BASE + 'venusmap.jpg' },
+            // Uses an 8K high-resolution Blue Marble texture for extreme zooming.
+            // Note: A true high-res political map raster (with borders/cities) is difficult to source securely from public CDNs. 
+            // If you have a local political map image, you can replace this URL with the local path.
+            Earth: { size: 1.3, distance: 21, speed: 0.0104720, texture: 'earth_texture.jpg' },
+            Mars: { size: 0.7, distance: 28, speed: 0.0055677, texture: TEX_BASE + 'marsmap1k.jpg' },
+            Jupiter: { size: 3.5, distance: 42, speed: 0.0008828, texture: TEX_BASE + 'jupitermap.jpg' },
+            Saturn: { size: 2.8, distance: 58, speed: 0.0003555, texture: TEX_BASE + 'saturnmap.jpg' },
+            Uranus: { size: 2.0, distance: 72, speed: 0.0001246, texture: TEX_BASE + 'uranusmap.jpg' },
+            Neptune: { size: 1.9, distance: 84, speed: 0.0000635, texture: TEX_BASE + 'neptunemap.jpg' }
+        };
+
+        const MOONS_DATA = {
+            Earth: [ { size: 0.3, distance: 2.5, speed: 0.05, texture: 'moon_texture.jpg' } ],
+            Mars: [ { size: 0.15, distance: 1.5, speed: 0.06 }, { size: 0.12, distance: 2.2, speed: 0.04 } ],
+            Jupiter: [
+                { size: 0.4, distance: 5.5, speed: 0.07, color: 0xffffbb },
+                { size: 0.35, distance: 7.0, speed: 0.05, color: 0xffffff },
+                { size: 0.5, distance: 9.0, speed: 0.03, color: 0xaaaaaa },
+                { size: 0.45, distance: 11.5, speed: 0.02, color: 0x888888 }
+            ]
+        };
+
+        const textureLoader = new THREE.TextureLoader();
+        const basicMaterial = new THREE.MeshBasicMaterial({ 
+            map: textureLoader.load(TEX_BASE + 'sunmap.jpg'),
+            color: 0xffffff 
+        });
+
+        const getPlanetMaterial = (config) => {
+            const materialOptions = { roughness: 0.7, metalness: 0.1 };
+            if (config.texture) {
+                materialOptions.map = textureLoader.load(config.texture);
+                materialOptions.color = 0xffffff;
+            } else {
+                materialOptions.color = config.color || 0xcccccc;
+            }
+            return new THREE.MeshStandardMaterial(materialOptions);
+        };
+
+        const celestialBodies = {};
+
+        function createOrbitLine() {
+            const points = [];
+            for (let i = 0; i <= 64; i++) {
+                const angle = (i / 64) * Math.PI * 2;
+                // Create a unit circle
+                points.push(new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)));
+            }
+            const geometry = new THREE.BufferGeometry().setFromPoints(points);
+            const material = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.15 });
+            const line = new THREE.LineLoop(geometry, material);
+            scene.add(line);
+            return line;
+        }
+
+        function createPlanet(name) {
+            const config = PLANETS_CONFIG[name];
+            
+            // 1. Pivot at center for orbiting Sun
+            const planetPivot = new THREE.Object3D();
+            planetPivot.rotation.y = Math.random() * Math.PI * 2;
+            scene.add(planetPivot);
+
+            // 2. Offset group for placing planet at 'distance'
+            const offsetGroup = new THREE.Object3D();
+            offsetGroup.position.x = config.distance;
+            planetPivot.add(offsetGroup);
+
+            // 3. The Planet Mesh (starts at radius 1, scaled by 'size')
+            const geometry = new THREE.SphereGeometry(1, 32, 32);
+            const mesh = new THREE.Mesh(geometry, getPlanetMaterial(config));
+            mesh.scale.setScalar(config.size);
+            offsetGroup.add(mesh);
+            
+            // 4. Global Orbit Line
+            let orbitLine = null;
+            if (config.distance > 0) {
+                orbitLine = createOrbitLine();
+                orbitLine.scale.setScalar(config.distance);
+                orbitLine.scale.y = 1; // Flatten on Y
+            }
+
+            // 5. Moons
+            const moons = [];
+            const moonsData = MOONS_DATA[name] || [];
+            moonsData.forEach(moonData => {
+                const moonPivot = new THREE.Object3D();
+                moonPivot.rotation.y = Math.random() * Math.PI * 2;
+                offsetGroup.add(moonPivot); 
+
+                const moonGeom = new THREE.SphereGeometry(moonData.size, 16, 16);
+                const moonMesh = new THREE.Mesh(moonGeom, getPlanetMaterial(moonData));
+                moonMesh.position.x = moonData.distance;
+                moonPivot.add(moonMesh);
+
+                const moonOrbitPoints = [];
+                for (let i = 0; i <= 32; i++) {
+                    const angle = (i / 32) * Math.PI * 2;
+                    moonOrbitPoints.push(new THREE.Vector3(Math.cos(angle) * moonData.distance, 0, Math.sin(angle) * moonData.distance));
+                }
+                const moonOrbitGeom = new THREE.BufferGeometry().setFromPoints(moonOrbitPoints);
+                const moonOrbitMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3 });
+                const moonOrbitLine = new THREE.LineLoop(moonOrbitGeom, moonOrbitMat);
+                offsetGroup.add(moonOrbitLine);
+
+                moons.push({ pivot: moonPivot, speed: moonData.speed });
+            });
+
+            // Saturn Rings Exception
+            if (name === 'Saturn') {
+                const ringGeom = new THREE.RingGeometry(3.5, 5.5, 64);
+                const ringMat = new THREE.MeshStandardMaterial({ color: 0xcfbca6, side: THREE.DoubleSide, transparent: true, opacity: 0.7 });
+                const ringMesh = new THREE.Mesh(ringGeom, ringMat);
+                ringMesh.rotation.x = Math.PI / 2 + 0.3; 
+                offsetGroup.add(ringMesh);
+            }
+
+            celestialBodies[name] = {
+                pivot: planetPivot,
+                offsetGroup: offsetGroup,
+                mesh: mesh,
+                orbitLine: orbitLine,
+                moons: moons
+            };
+        }
+
+        // 5. Initialize Solar System
+        const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(6, 64, 64), basicMaterial);
+        scene.add(sunMesh);
+        sunLight.position.copy(sunMesh.position);
+
+        Object.keys(PLANETS_CONFIG).forEach(name => {
+            createPlanet(name);
+        });
+
+        // Background stars
+        const starsGeometry = new THREE.BufferGeometry();
+        const starsMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 0.1 });
+        const starsVertices = [];
+        for(let i=0; i<3000; i++) {
+            const x = THREE.MathUtils.randFloatSpread(400);
+            const y = THREE.MathUtils.randFloatSpread(400);
+            const z = THREE.MathUtils.randFloatSpread(400);
+            starsVertices.push(x, y, z);
+        }
+        starsGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starsVertices, 3));
+        const starField = new THREE.Points(starsGeometry, starsMaterial);
+        scene.add(starField);
+
+        // 6. Setup lil-gui
+        const globalSettings = {
+            simulationSpeed: 0.1 // Default: Earth takes 100 minutes
+        };
+
+        const gui = new GUI({ title: 'Solar System Config' });
+        gui.add(globalSettings, 'simulationSpeed', 0, 5).name('Global Speed').step(0.01);
+
+        Object.keys(PLANETS_CONFIG).forEach(name => {
+            const folder = gui.addFolder(name);
+            const config = PLANETS_CONFIG[name];
+            const body = celestialBodies[name];
+
+            folder.add(config, 'size', 0.1, 10).name('Size').onChange(v => {
+                body.mesh.scale.setScalar(v);
+            });
+            folder.add(config, 'distance', 5, 200).name('Distance').onChange(v => {
+                body.offsetGroup.position.x = v;
+                if (body.orbitLine) {
+                    body.orbitLine.scale.set(v, 1, v);
+                }
+            });
+            folder.add(config, 'speed', 0, 0.2).name('Orbit Speed');
+            folder.close();
+        });
+        gui.close();
+
+        // 7. Animation Loop
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            // Multiply real time delta by our global simulation speed multiplier
+            const delta = clock.getDelta() * globalSettings.simulationSpeed;
+
+            // Rotate Sun
+            sunMesh.rotation.y += 0.1 * delta;
+
+            // Animate Planets
+            Object.keys(celestialBodies).forEach(name => {
+                const body = celestialBodies[name];
+                const config = PLANETS_CONFIG[name];
+                
+                body.pivot.rotation.y += config.speed * delta;
+                body.mesh.rotation.y += config.speed * 100 * delta; // self-rotation
+                
+                body.moons.forEach(moon => {
+                    moon.pivot.rotation.y += moon.speed * 60 * delta;
+                });
+            });
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
